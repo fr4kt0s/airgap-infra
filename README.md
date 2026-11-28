@@ -2,11 +2,15 @@
 
 FreeIPA in einem Air-gapped-Netz einführen und betreiben: Rocky Linux 9 auf Proxmox, CIS-Level-2-Härtung, Admin-Anmeldung per FIDO2-Passkey, Ubuntu-Server als Clients, GitLab, Artifactory und Proxmox per LDAP.
 
-## Inhalt
+*Rolling out and running FreeIPA in an air-gapped network: Rocky Linux 9 on Proxmox, CIS Level 2 hardening, FIDO2 passkey login for admins, Ubuntu servers as clients, GitLab, Artifactory and Proxmox via LDAP.*
 
-| Pfad | Inhalt |
+## Inhalt / Contents
+
+| Pfad / Path | Inhalt / Contents |
 | --- | --- |
-| [`docs/freeipa-einfuehrung-airgap.md`](docs/freeipa-einfuehrung-airgap.md) | Schritt-für-Schritt-Anleitung (13 Schritte) inkl. VM-Härtung, Abnahme und Betrieb |
+| [`docs/freeipa-einfuehrung-airgap.md`](docs/freeipa-einfuehrung-airgap.md) | Anleitung (Deutsch, 13 Schritte) inkl. VM-Härtung, Abnahme und Betrieb |
+| [`docs/freeipa-airgap-rollout-en.md`](docs/freeipa-airgap-rollout-en.md) | The same guide in English |
+| [`prompts/generate-freeipa-airgap-guide.md`](prompts/generate-freeipa-airgap-guide.md) | English prompt that generates this guide (and the update tooling) |
 | [`update/README.md`](update/README.md) | Update-Szenario für FreeIPA im Air-gapped-Netz |
 | [`update/10-repo-snapshot.sh`](update/10-repo-snapshot.sh) | Interner Repo-Server: Snapshots anlegen, RPM-Signaturen prüfen, Kanäle `testing`/`production` umschalten |
 | [`update/20-ipa-update.sh`](update/20-ipa-update.sh) | IPA-Server: Vorprüfung, Backup, Update, Nachprüfung (ein Server pro Lauf) |
@@ -15,5 +19,7 @@ FreeIPA in einem Air-gapped-Netz einführen und betreiben: Rocky Linux 9 auf Pro
 ## Status
 
 Die Anleitung und die Skripte sind noch nicht auf echten Systemen getestet. `10-repo-snapshot.sh` wurde mit einem nachgebauten Repository geprüft, `20-ipa-update.sh` nur auf Syntax. Offene Prüfpunkte stehen am Ende der Anleitung.
+
+*Not yet tested on real systems. `10-repo-snapshot.sh` was tested against a mock repository, `20-ipa-update.sh` only for syntax. Open items are listed at the end of the guide.*
 
 Alle Namen, Netze und Pfade sind Beispielwerte (`ipa.intern.example.de`, `10.10.0.0/24`, …) und müssen angepasst werden.
