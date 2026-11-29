@@ -24,6 +24,7 @@ OVAL_FEED=""               # empty: default per OS
 BASELINE_FAILS="/etc/scap/accepted-fails.txt"   # rule IDs accepted as deviations, one per line
 KEEP=12
 STATE=/var/lib/scap
+# shellcheck source=/dev/null
 [[ -f $CONF ]] && . "$CONF"
 
 DO_FETCH=1; DO_COMP=1; DO_VULN=1
