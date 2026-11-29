@@ -21,6 +21,8 @@ FreeIPA in einem Air-gapped-Netz einführen und betreiben: Rocky Linux 9 auf Pro
 | [`update/10-repo-snapshot.sh`](update/10-repo-snapshot.sh) | Interner Repo-Server: Snapshots anlegen, RPM-Signaturen prüfen, Kanäle `testing`/`production` umschalten |
 | [`update/20-ipa-update.sh`](update/20-ipa-update.sh) | IPA-Server: Vorprüfung, Backup, Update, Nachprüfung (ein Server pro Lauf) |
 | [`update/intern-rocky.repo`](update/intern-rocky.repo) | Repo-Datei für die IPA-Server mit Kanalauswahl über `/etc/dnf/vars/repochannel` |
+| [`scap/README.md`](scap/README.md) | SCAP tooling for the air-gapped network: fetch/import content, scheduled `oscap` scans, Checkmk status check |
+| [`SECURITY.md`](SECURITY.md) | Meldung von Sicherheitslücken / How to report security issues |
 
 ## Status
 
@@ -28,4 +30,6 @@ Die Anleitung und die Skripte sind noch nicht auf echten Systemen getestet. `10-
 
 *Not yet tested on real systems. `10-repo-snapshot.sh` was tested against a mock repository, `20-ipa-update.sh` only for syntax. Open items are listed at the end of the guide.*
 
-Alle Namen, Netze und Pfade sind Beispielwerte (`ipa.intern.example.de`, `10.10.0.0/24`, …) und müssen angepasst werden.
+Alle Namen, Netze und Pfade sind Beispielwerte (`ipa.intern.example.de`, `10.10.0.0/24`, …) und müssen angepasst werden. Echte Standortdaten (Hostnamen, IP-Pläne, Schlüssel, Keytabs, Scan-Ergebnisse) gehören nicht in dieses Repository; CI prüft jeden Push per ShellCheck und gitleaks.
+
+*All names, networks and paths are examples. Never commit real site data; CI runs ShellCheck and a gitleaks secret scan on every push.*

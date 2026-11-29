@@ -1,0 +1,39 @@
+# Real site configuration stays out of the repo — only *.example files are committed.
+scap/scan.conf
+*.local
+*.local.conf
+.env
+.env.*
+
+# Keys, certificates, keytabs, credentials
+*.key
+*.pem
+*.p12
+*.pfx
+*.keytab
+*.kdb
+*.gpg
+!**/keyrings/*.gpg
+id_rsa*
+id_ed25519*
+*credentials*
+*secret*
+!SECURITY.md
+
+# Backups, snapshots, scan results, logs
+*.tar
+*.tar.gz
+*.tgz
+*.bak
+*.orig
+*.log
+*-results.xml
+*-report.html
+arf*.xml
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

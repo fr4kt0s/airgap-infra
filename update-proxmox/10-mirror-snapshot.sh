@@ -56,7 +56,7 @@ switch_link() {   # atomic channel switch
 # Verify InRelease signature and the hashes of all listed index files of one mirror.
 verify_mirror() {
     local base=$1 id=$2 suite=$3 keyring=$4 deep=$5
-    local dists="$base/$id/dists/$suite" inrel checked=0 line sum size file
+    local dists="$base/$id/dists/$suite" inrel checked=0 sum size file
     inrel="$dists/InRelease"
     [[ -f $inrel ]] || die "$id: missing $inrel"
     [[ -f $keyring ]] || die "$id: keyring not found: $keyring"

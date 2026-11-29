@@ -61,8 +61,8 @@ healthcheck() {
 }
 
 ipa_running() {   # bis zu 5 Minuten warten, bis alle Dienste laufen
-    local i
-    for i in {1..10}; do
+    local _
+    for _ in {1..10}; do
         ipactl status >/dev/null 2>&1 && { ok "alle IPA-Dienste laufen"; return 0; }
         sleep 30
     done
