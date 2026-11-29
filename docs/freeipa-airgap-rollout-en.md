@@ -347,6 +347,8 @@ Ubuntu servers get users, SSH keys, HBAC and sudo rules from FreeIPA via SSSD. s
 
 The rollout is complete when the CIS scan shows only the documented deviations and every row of the test matrix gives its expected result.
 
+> For recurring scans, content updates through the air gap and the Rocky OVAL caveat, see the [OpenSCAP tutorial](openscap-airgap-tutorial-en.md) and the tooling in [`scap/`](../scap/).
+
 **CIS scan with tailoring.** Rules that FreeIPA necessarily violates are deselected in a tailoring file and justified in "Deliberate deviations". The first scan after installing IPA shows which ones (typically: remove DNS server and web server, possibly disable GSSAPI for SSH).
 
 ```

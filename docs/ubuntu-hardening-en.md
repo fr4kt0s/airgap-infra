@@ -464,6 +464,8 @@ The base hardening turns off everything the host does not need and locks down th
 
 The CIS profile is applied once before any container runtime is installed; afterwards the host is only scanned, with a tailoring file that removes the rules the services must break.
 
+> Detailed walk-through – bringing SSG and OVAL content into the air gap, manual and scheduled scans, reading reports, vulnerability scans, Checkmk integration: [OpenSCAP tutorial](openscap-airgap-tutorial-en.md), tooling in [`scap/`](../scap/).
+
 1. **Content.** The scap-security-guide package in the Ubuntu archive may lag behind. SCAP content for Ubuntu 26.04 exists upstream as `ssg-ubuntu2604-ds.xml`, for example in the US Government Configuration Baseline for Ubuntu 26.04 published in the NIST National Checklist Program. Outside the air gap, download the newest scap-security-guide release, verify its checksum, transfer it and unpack to `/opt/ssg`.
 2. **Profiles available:**
 
