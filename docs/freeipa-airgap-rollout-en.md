@@ -319,6 +319,17 @@ Ubuntu servers get users, SSH keys, HBAC and sudo rules from FreeIPA via SSSD. s
     ipa sudorule-add-user admins-root --groups=admins
     ipa sudorule-add-host admins-root --hostgroups=ubuntu-server
     ```
+
+    **Ubuntu 26.04 and later:** `sudo` is sudo-rs by default, which reads only the local sudoers files and ignores sudo rules from SSSD. On these clients the FreeIPA sudo rules above have no effect until you switch back to the classic implementation:
+
+    ```
+    ls -l /usr/bin/sudo.ws || apt install sudo      # classic sudo present?
+    update-alternatives --config sudo               # choose /usr/bin/sudo.ws
+    grep '^sudoers' /etc/nsswitch.conf              # must contain: sudoers: files sss
+    sudo -l                                         # must list the FreeIPA rule admins-root
+    ```
+
+    Alternative: keep sudo-rs and distribute `/etc/sudoers.d/` files with configuration management; FreeIPA sudo rules are then not used on that host. Details in the [Ubuntu hardening guide](ubuntu-hardening-en.md), step 6. Ubuntu 24.04 still uses classic sudo and needs no change.
 4. **sudo via passkey ticket**, in `/etc/sssd/sssd.conf` in the `[domain/ipa.intern.example.de]` section:
 
     ```
@@ -514,6 +525,7 @@ FreeIPA is itself a DNS, web and LDAP server and therefore necessarily violates 
 - [ ] Test passkey login at the graphical login screen of the chosen workstation distribution; the path is documented for Rocky/Fedora, less so for Ubuntu.
 - [ ] Watch the first IPA installation on a CIS-hardened VM (`noexec` on `/tmp`, `umask`) and record findings here.
 - [ ] Check the default `BLOCK_RPCS` of the QEMU guest agent on Rocky (step 4).
+- [ ] On Ubuntu 26.04 clients: confirm that `sudo -l` lists FreeIPA rules after switching to `sudo.ws`, and whether `pam_sss_gss` works with sudo-rs if you keep it (step 9).
 - [ ] Set up client-side encryption of Proxmox backups, keep the key offline (step 2).
 - [ ] Verify the option names of `pveum realm add` against `man pveum` of the Proxmox version in use (step 13).
 
