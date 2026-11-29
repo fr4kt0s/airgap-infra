@@ -16,14 +16,14 @@ You are a senior virtualization and Linux infrastructure engineer. Write a step-
 - Identity: FreeIPA (running as VMs on this cluster) provides users and groups via LDAP, DNS and an internal CA. Admins use FIDO2 keys.
 - Time: two internal NTP sources (GPS or DCF77).
 - Monitoring: Checkmk (internal).
-- Example values to use consistently: nodes pve1/pve2/pve3 in domain intern.example.de, PBS pbs1, management VLAN 10.10.0.0/24 (admin access), corosync networks 10.30.0.0/24 and 10.31.0.0/24, storage network 10.40.0.0/24, backup network 10.50.0.0/24, VM networks as VLANs on a VLAN-aware bridge, internal mirror repo.intern.example.de, FreeIPA servers ipa1/ipa2/ipa3.ipa.intern.example.de.
+- Example values to use consistently: nodes pve1/pve2/pve3 in domain intern.example.de (10.10.0.11-13), PBS pbs1 (10.10.0.21), management VLAN 10.10.0.0/24 (admin access), corosync networks 10.30.0.0/24 and 10.31.0.0/24, Ceph public 10.40.0.0/24, Ceph cluster 10.41.0.0/24, migration 10.42.0.0/24, iSCSI paths 10.60.0.0/24 and 10.61.0.0/24, backup network 10.50.0.0/24, VM networks as VLANs on a VLAN-aware bridge, internal mirror repo.intern.example.de, FreeIPA servers ipa1/ipa2/ipa3.ipa.intern.example.de (10.20.0.11-13).
 </environment>
 
 <decisions>
-- Storage: Ceph hyperconverged on all three nodes (dedicated storage network).   [or ASK: Ceph / local ZFS with storage replication / external SAN or NFS]
+- Storage: Ceph hyperconverged on all three nodes as primary tier (dedicated storage network), plus an iSCSI SAN connected with two paths (dm-multipath) as a second VM tier (shared LVM) and as the PBS datastore. An offline backup copy is mandatory because backups share the SAN with the second VM tier.   [or ASK: Ceph / local ZFS with storage replication / external SAN or NFS / combinations]
 - Boot disks: ZFS RAID1 on two mirrored SSDs.   [or ASK]
-- Repository: Proxmox enterprise repository mirrored with proxmox-offline-mirror and activated with offline subscription keys.   [or ASK: enterprise with offline keys / no-subscription]
-- Host hardening: Debian CIS Level 1 Server baseline, adapted to what Proxmox VE requires; deviations documented.   [or ASK: CIS Level 1 adapted / CIS Level 2 adapted / Proxmox defaults plus targeted hardening]
+- Repository: Proxmox no-subscription repository mirrored with proxmox-offline-mirror; every new snapshot goes to one node first ("testing").   [or ASK: enterprise with offline keys / no-subscription]
+- Host hardening: Proxmox defaults plus targeted hardening (SSH, firewall, services, access, logging, time); accepted risks documented instead of a CIS mapping.   [or ASK: CIS Level 1 adapted / CIS Level 2 adapted / Proxmox defaults plus targeted hardening]
 - Host disk encryption: none on the hosts (data at rest protected by physical security and encrypted backups).   [or ASK: none / LUKS or ZFS native encryption with passphrase / with TPM unlock]
 - Secure Boot: enabled on all hosts.   [or ASK]
 - Authentication: LDAP realm against FreeIPA, WebAuthn (FIDO2) as second factor for all human accounts, root@pam as sealed break-glass account, API tokens with privilege separation for automation.   [or ASK]
