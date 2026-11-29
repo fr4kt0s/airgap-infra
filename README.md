@@ -10,6 +10,7 @@ FreeIPA in einem Air-gapped-Netz einführen und betreiben: Rocky Linux 9 auf Pro
 | --- | --- |
 | [`docs/freeipa-einfuehrung-airgap.md`](docs/freeipa-einfuehrung-airgap.md) | Anleitung (Deutsch, 13 Schritte) inkl. VM-Härtung, Abnahme und Betrieb |
 | [`docs/freeipa-airgap-rollout-en.md`](docs/freeipa-airgap-rollout-en.md) | The same guide in English |
+| [`docs/proxmox-einfuehrung-airgap.md`](docs/proxmox-einfuehrung-airgap.md) | Proxmox-VE-9.2-/PBS-Anleitung für dieselbe Air-gapped-Umgebung (Deutsch) |
 | [`docs/proxmox-airgap-rollout-en.md`](docs/proxmox-airgap-rollout-en.md) | Proxmox VE 9.2 / PBS rollout guide for the same air-gapped environment (English) |
 | [`prompts/generate-freeipa-airgap-guide.md`](prompts/generate-freeipa-airgap-guide.md) | English prompt that generates this guide (and the update tooling) |
 | [`prompts/generate-proxmox-airgap-guide.md`](prompts/generate-proxmox-airgap-guide.md) | English prompt for the matching Proxmox VE / PBS rollout guide in the same air-gapped environment (and its update tooling) |
