@@ -1,0 +1,21 @@
+# /etc/scap/scan.conf - settings for 30-oscap-scan.sh (bash syntax)
+
+REPO_URL="http://repo.intern.example.de/scap"
+CHANNEL="production"            # "testing" on the one host per OS that checks new content first
+
+# Leave PROFILE empty for the default per OS:
+#   Ubuntu 26.04 -> cis_level2_server, Rocky 9 -> cis, Debian 13 -> standard
+PROFILE=""
+
+# Tailoring (deviations documented in the hardening guides). Both or neither.
+TAILORING="/etc/scap/tailoring.xml"
+TAILORED_PROFILE="xccdf_org.ssgproject.content_profile_apps_cis_l2"
+
+# Rule IDs that still fail on purpose (accepted deviations not covered by tailoring), one per line.
+BASELINE_FAILS="/etc/scap/accepted-fails.txt"
+
+OVAL_FEED=""                    # empty: ubuntu-resolute-usn / rocky-9 / debian-trixie
+
+# Other OS: set the SSG product (ssg-<product>-ds.xml) and then PROFILE and OVAL_FEED explicitly.
+#SCAP_PRODUCT="ubuntu2404"
+KEEP=12                         # result sets to keep

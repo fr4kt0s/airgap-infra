@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenSCAP compliance and vulnerability scan
+Documentation=file:///usr/local/sbin/oscap-scan
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/oscap-scan
+Nice=19
+IOSchedulingClass=idle
+# oscap reads the whole system; keep it from writing outside its state directory
+ProtectSystem=strict
+ReadWritePaths=/var/lib/scap
+PrivateTmp=true
+NoNewPrivileges=true
+MemoryMax=2G

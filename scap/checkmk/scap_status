@@ -1,0 +1,15 @@
+#!/bin/sh
+# Checkmk local check: copy to /usr/lib/check_mk_agent/local/scap_status (mode 0755).
+# Prints the status lines written by the last oscap-scan run, or a warning if there is none.
+f=/var/lib/scap/checkmk.txt
+if [ -r "$f" ]; then
+    cat "$f"
+    age=$(( $(date +%s) - $(stat -c %Y "$f") ))
+    if [ "$age" -gt 1209600 ]; then
+        echo "1 \"SCAP scan\" age_s=$age last scan older than 14 days"
+    else
+        echo "0 \"SCAP scan\" age_s=$age last scan $((age / 3600)) h ago"
+    fi
+else
+    echo "1 \"SCAP scan\" - no scan result yet (/var/lib/scap/checkmk.txt missing)"
+fi
