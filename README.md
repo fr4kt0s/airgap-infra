@@ -15,6 +15,7 @@ FreeIPA in einem Air-gapped-Netz einführen und betreiben: Rocky Linux 9 auf Pro
 | [`prompts/generate-freeipa-airgap-guide.md`](prompts/generate-freeipa-airgap-guide.md) | English prompt that generates this guide (and the update tooling) |
 | [`prompts/generate-proxmox-airgap-guide.md`](prompts/generate-proxmox-airgap-guide.md) | English prompt for the matching Proxmox VE / PBS rollout guide in the same air-gapped environment (and its update tooling) |
 | [`update-proxmox/README.md`](update-proxmox/README.md) | Update tooling for Proxmox VE / PBS: verified mirror snapshots with channels, rolling node update with maintenance mode and Ceph checks |
+| [`prompts/generate-ubuntu-hardening-guide.md`](prompts/generate-ubuntu-hardening-guide.md) | English prompt for hardening Ubuntu Server 26.04 with containerized GitLab/Artifactory (three runtime variants) |
 | [`update/README.md`](update/README.md) | Update-Szenario für FreeIPA im Air-gapped-Netz |
 | [`update/10-repo-snapshot.sh`](update/10-repo-snapshot.sh) | Interner Repo-Server: Snapshots anlegen, RPM-Signaturen prüfen, Kanäle `testing`/`production` umschalten |
 | [`update/20-ipa-update.sh`](update/20-ipa-update.sh) | IPA-Server: Vorprüfung, Backup, Update, Nachprüfung (ein Server pro Lauf) |
