@@ -12,6 +12,7 @@ FreeIPA in einem Air-gapped-Netz einführen und betreiben: Rocky Linux 9 auf Pro
 | [`docs/freeipa-airgap-rollout-en.md`](docs/freeipa-airgap-rollout-en.md) | The same guide in English |
 | [`docs/proxmox-einfuehrung-airgap.md`](docs/proxmox-einfuehrung-airgap.md) | Proxmox-VE-9.2-/PBS-Anleitung für dieselbe Air-gapped-Umgebung (Deutsch) |
 | [`docs/proxmox-airgap-rollout-en.md`](docs/proxmox-airgap-rollout-en.md) | Proxmox VE 9.2 / PBS rollout guide for the same air-gapped environment (English) |
+| [`docs/ubuntu-hardening-en.md`](docs/ubuntu-hardening-en.md) | Hardening Ubuntu Server 26.04 (CIS L2) with GitLab and Artifactory as containers; Podman rootless, Docker rootful and Docker rootless as variants (English) |
 | [`prompts/generate-freeipa-airgap-guide.md`](prompts/generate-freeipa-airgap-guide.md) | English prompt that generates this guide (and the update tooling) |
 | [`prompts/generate-proxmox-airgap-guide.md`](prompts/generate-proxmox-airgap-guide.md) | English prompt for the matching Proxmox VE / PBS rollout guide in the same air-gapped environment (and its update tooling) |
 | [`update-proxmox/README.md`](update-proxmox/README.md) | Update tooling for Proxmox VE / PBS: verified mirror snapshots with channels, rolling node update with maintenance mode and Ceph checks |
