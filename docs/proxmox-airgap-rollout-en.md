@@ -124,7 +124,7 @@ Proxmox VE 9.2 is built on Debian 13.5 "Trixie" and ships with Linux kernel 7.0,
     proxmox-offline-mirror mirror gc        # free space of unreferenced files
     ```
 3. **Transfer** the medium through your transfer process (malware scan, logging, four-eyes).
-4. **Inside:** copy the medium's mirror directories to the internal mirror web server under `/srv/www/repo/`, keep dated snapshot directories, and point two symlinks per mirror at a snapshot: `testing` and `production` (same scheme as [`update/10-repo-snapshot.sh`](../update/10-repo-snapshot.sh) in this repo). Serve read-only via nginx on `http://repo.intern.example.de/`.
+4. **Inside:** copy the medium's mirror directories to the internal mirror web server under `/srv/www/repo/`, keep dated snapshot directories, and point two symlinks per mirror at a snapshot: `testing` and `production`. [`update-proxmox/10-mirror-snapshot.sh`](../update-proxmox/10-mirror-snapshot.sh) in this repo does this and verifies signatures and hashes first. Serve read-only via nginx on `http://repo.intern.example.de/`.
 5. **APT sources on the nodes** (deb822). The channel is selected by one path element; `apt` checks signatures again with the keyrings already installed on Proxmox:
 
     `/etc/apt/sources.list.d/debian.sources`
@@ -661,7 +661,7 @@ The cluster goes into production when every row below gives its expected result.
 
 | Task | Interval | How |
 | --- | --- | --- |
-| Package updates | monthly; security fixes promptly | New snapshot → `testing` on `pve1` for a few days → `production` → `pve2`, `pve3`, `pbs1` one by one (procedure below) |
+| Package updates | monthly; security fixes promptly | New snapshot → `testing` on `pve1` for a few days → `production` → `pve2`, `pve3`, `pbs1` one by one, with [`update-proxmox/20-pve-node-update.sh`](../update-proxmox/20-pve-node-update.sh) |
 | Kernel updates | with package updates | Reboot node by node; keep the previous kernel (`proxmox-boot-tool kernel list`) |
 | Major upgrade (e.g. 9 → 10) | when released and tested | Official upgrade guide and checker script (`pve9to10`-style), Ceph first if required, one node at a time |
 | Backups: prune, GC, verify | automatic | Check job results weekly |
@@ -672,7 +672,7 @@ The cluster goes into production when every row below gives its expected result.
 | Capacity review | quarterly | Ceph usage < 70 %, SAN LUNs, PBS datastore, RAM headroom for one node failure |
 | Break-glass test | yearly | `root@pam` and BMC logins, reseal |
 
-**Rolling update of one node**
+**Rolling update of one node** (by hand; automated in `update-proxmox/20-pve-node-update.sh`)
 
 ```
 ha-manager crm-command node-maintenance enable pve1
