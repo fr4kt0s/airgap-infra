@@ -1,0 +1,47 @@
+# Tailoring for all FreeIPA servers (ipa1-ipa3): Rocky Linux 9, CIS Level 2 Server.
+# Source of truth: edit this file, never the generated XML. Workflow: tailoring/README.md.
+# Example values (tickets, approvers, dates) must be replaced by your own.
+role: freeipa-server
+description: FreeIPA server on Rocky Linux 9, CIS Level 2 Server
+os: Rocky Linux 9
+
+# Data stream the hosts scan with (from Rocky's scap-security-guide package).
+datastream: ssg-rl9-ds.xml
+# Upstream SSG releases ship no Rocky data stream; rule IDs are checked against the RHEL 9 one,
+# which the Rocky package is rebuilt from. Re-check after each SSG upgrade (README, step 6).
+check_datastream: ssg-rhel9-ds.xml
+
+base_profile: xccdf_org.ssgproject.content_profile_cis
+tailored_profile: xccdf_org.ssgproject.content_profile_freeipa_server_cis
+
+owners:
+  - "@fr4kt0s"
+  - team-identity
+
+deviations:
+  - rule: package_bind_removed
+    action: unselect
+    reason: FreeIPA runs the integrated DNS server (bind with bind-dyndb-ldap); the domain cannot work without it.
+    compensation: Port 53 only reachable from known networks (firewalld); no forwarding to the outside; zone transfers off.
+    ticket: SEC-101
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
+
+  - rule: package_httpd_removed
+    action: unselect
+    reason: Apache httpd serves the FreeIPA API, Web UI and the CA (Dogtag) endpoints.
+    compensation: Port 443 limited to known networks; admin accounts log in with FIDO2 passkey only.
+    ticket: SEC-102
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
+
+  - rule: sshd_disable_gssapi_auth
+    action: unselect
+    reason: Admins log in to the IPA servers with Kerberos single sign-on (GSSAPI).
+    compensation: Kerberos tickets at most 10 hours and only issued after passkey authentication; HBAC limits SSH to the admin group.
+    ticket: SEC-103
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
