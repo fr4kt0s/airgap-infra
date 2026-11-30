@@ -1,0 +1,6 @@
+# Changes to these paths need a review by the listed owners (enable "Require review from
+# Code Owners" in the branch protection rule for main). Add a second reviewer per area so that
+# nobody approves their own deviation.
+/tailoring/          @fr4kt0s
+/scap/               @fr4kt0s
+/.github/            @fr4kt0s

@@ -37,3 +37,6 @@ arf*.xml
 *.swp
 *~
 .DS_Store
+
+# Built tailoring files (release artefacts, never committed)
+tailoring/dist/

@@ -349,18 +349,17 @@ The rollout is complete when the CIS scan shows only the documented deviations a
 
 > For recurring scans, content updates through the air gap and the Rocky OVAL caveat, see the [OpenSCAP tutorial](openscap-airgap-tutorial-en.md) and the tooling in [`scap/`](../scap/).
 
-**CIS scan with tailoring.** Rules that FreeIPA necessarily violates are deselected in a tailoring file and justified in "Deliberate deviations". The first scan after installing IPA shows which ones (typically: remove DNS server and web server, possibly disable GSSAPI for SSH).
+**CIS scan with tailoring.** Rules that FreeIPA necessarily violates are deselected in a tailoring file and justified in "Deliberate deviations". The first scan after installing IPA shows which ones (typically: remove DNS server and web server, disable GSSAPI for SSH).
+
+The tailoring is maintained in Git, not written by hand on the server: the deviations of all IPA servers are in [`tailoring/roles/freeipa-server.yaml`](../tailoring/roles/freeipa-server.yaml), host-specific ones in [`tailoring/hosts/ipa1.yaml`](../tailoring/hosts/ipa1.yaml), and the generated table for the acceptance is [`tailoring/reports/ipa1.md`](../tailoring/reports/ipa1.md). Build and install the released file as described in [`tailoring/README.md`](../tailoring/README.md), then:
 
 ```
-autotailor --new-profile-id ipa_cis --output /root/ipa-cis-tailoring.xml \
-  --unselect xccdf_org.ssgproject.content_rule_package_bind_removed \
-  --unselect xccdf_org.ssgproject.content_rule_package_httpd_removed \
-  /usr/share/xml/scap/ssg/content/ssg-rl9-ds.xml xccdf_org.ssgproject.content_profile_cis
-
-oscap xccdf eval --tailoring-file /root/ipa-cis-tailoring.xml \
-  --profile <profile ID from the tailoring file> \
+oscap xccdf eval --tailoring-file /etc/scap/tailoring.xml \
+  --profile xccdf_org.ssgproject.content_profile_freeipa_server_cis \
   --report /root/cis-acceptance.html /usr/share/xml/scap/ssg/content/ssg-rl9-ds.xml
 ```
+
+If the first scan shows further rules FreeIPA cannot meet, add them to the YAML file through a reviewed change (README, step 2), not with a local `autotailor` call.
 
 Scan only, no `--remediate`. Fix individual findings by hand, then run `ipa-healthcheck`: it also reports wrong file permissions that stricter settings (e.g. `umask 027`) can cause.
 

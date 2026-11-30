@@ -8,6 +8,7 @@ CHANNEL="production"            # "testing" on the one host per OS that checks n
 PROFILE=""
 
 # Tailoring (deviations documented in the hardening guides). Both or neither.
+# Build the file from tailoring/ in the repository (tailoring/README.md, step 5), never by hand.
 TAILORING="/etc/scap/tailoring.xml"
 TAILORED_PROFILE="xccdf_org.ssgproject.content_profile_apps_cis_l2"
 

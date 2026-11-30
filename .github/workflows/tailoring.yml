@@ -1,0 +1,78 @@
+name: tailoring
+
+# Checks the OpenSCAP tailoring sources in tailoring/ (see tailoring/README.md):
+# schema and review dates, generated reports up to date, commit trailers, rule IDs against the
+# SSG release pinned in scap/scap-sources.conf, and that oscap accepts the built files.
+# The weekly run fails when a deviation's review date has passed.
+
+on:
+  push:
+    branches: [main]
+    paths: ["tailoring/**", "scap/scap-sources.conf", ".github/workflows/tailoring.yml"]
+  pull_request:
+    paths: ["tailoring/**", "scap/scap-sources.conf", ".github/workflows/tailoring.yml"]
+  schedule:
+    - cron: "17 5 * * 1"      # Mondays 05:17 UTC: overdue reviews
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tailoring:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0          # check-commits needs the PR's commits
+          persist-credentials: false
+
+      - name: Install PyYAML and OpenSCAP
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends python3-yaml openscap-scanner
+
+      - name: Schema and review dates
+        run: python3 tailoring/tailor.py check
+
+      - name: Generated reports up to date
+        run: python3 tailoring/tailor.py report --check
+
+      - name: Commit trailers (Ticket, Rule/Variable)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 tailoring/tailor.py check-commits "$BASE_SHA" "$HEAD_SHA"
+
+      - name: Fetch pinned SSG release (SHA-512 verified)
+        run: |
+          set -euo pipefail
+          # shellcheck source=/dev/null
+          source scap/scap-sources.conf
+          zip="scap-security-guide-$SSG_VERSION.zip"
+          url="$SSG_BASE/v$SSG_VERSION/$zip"
+          mkdir -p "$RUNNER_TEMP/ssg" "$RUNNER_TEMP/ds"
+          cd "$RUNNER_TEMP/ssg"
+          curl -fsSL --retry 3 -o "$zip" "$url"
+          curl -fsSL --retry 3 -o "$zip.sha512" "$url.sha512"
+          echo "$(awk '{print $1; exit}' "$zip.sha512")  $zip" | sha512sum -c -
+          for ds in $(python3 "$GITHUB_WORKSPACE/tailoring/tailor.py" datastreams); do
+            unzip -q -j -o "$zip" "scap-security-guide-$SSG_VERSION/$ds" -d "$RUNNER_TEMP/ds"
+          done
+          ls -l "$RUNNER_TEMP/ds"
+
+      - name: Rule, variable and profile IDs exist in the content
+        run: python3 tailoring/tailor.py check --ds-dir "$RUNNER_TEMP/ds"
+
+      - name: Build every target and verify it with oscap
+        run: |
+          set -euo pipefail
+          mapfile -t targets < <(python3 tailoring/tailor.py list | cut -f1)
+          python3 tailoring/tailor.py build "${targets[@]}" --ds-dir "$RUNNER_TEMP/ds" --out "$RUNNER_TEMP/out"
+          python3 tailoring/tailor.py verify "${targets[@]}" --ds-dir "$RUNNER_TEMP/ds" --out "$RUNNER_TEMP/out"
