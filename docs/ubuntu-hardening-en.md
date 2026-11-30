@@ -26,7 +26,7 @@ Ubuntu 26.04 LTS ships Linux 7.0 and is the first LTS with sudo-rs and rust-core
 | Service IPs (same NIC) | `10.20.1.11` = `gitlab.intern.example.de`, `10.20.1.12` = `artifactory.intern.example.de` |
 | Admin VLAN | `10.10.0.0/24` |
 | FreeIPA | `ipa1`–`ipa3.ipa.intern.example.de` = `10.20.0.11`–`.13` |
-| Internal mirror | `repo.intern.example.de` (Ubuntu and Docker CE mirrors, channels `testing`/`production`) |
+| Internal mirror | `repo.intern.example.de` (Ubuntu and Docker CE mirrors, channels `testing`/`production`; tooling in [`update-ubuntu/`](../update-ubuntu/README.md)) |
 | Checkmk / log server / SMTP relay | `10.10.0.60` / `log.intern.example.de` / `smtp.intern.example.de` |
 | Service user (rootless variants) | `svc-apps`, home `/srv/containers/svc-apps` |
 
@@ -214,7 +214,7 @@ The base hardening turns off everything the host does not need and locks down th
     Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
     ```
 
-    Then `apt update && apt full-upgrade`.
+    Then `apt update && apt full-upgrade`. The mirror, its snapshots and channels, the Docker CE source and the update script are in [`update-ubuntu/`](../update-ubuntu/README.md); the test host uses `testing` instead of `production`.
 2. **Remove what is not needed** and stop it from coming back:
 
     ```
@@ -656,7 +656,7 @@ Run commands as this user with `systemd-run --machine=svc-apps@ --user --pty <co
 
 ### 7B Docker rootful
 
-1. **Packages** from the Ubuntu archive (no extra repository needed): `apt install docker.io docker-compose-v2`. Alternatively Docker CE from the internal Docker CE mirror; then use its package names (`docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-compose-plugin`).
+1. **Packages** from the Ubuntu archive (no extra repository needed): `apt install docker.io docker-compose-v2`. Alternatively Docker CE from the internal Docker CE mirror (source file in [`update-ubuntu/README.md`](../update-ubuntu/README.md)); then use its package names (`docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-compose-plugin`).
 2. **Daemon** `/etc/docker/daemon.json`:
 
     ```json
@@ -1086,7 +1086,7 @@ The host goes into production when every row below gives its expected result.
 
 | Task | Interval | How |
 | --- | --- | --- |
-| OS updates | monthly; security automatically from `production` | Test host on `testing` first; reboot after kernel updates in a maintenance window |
+| OS updates | monthly; security automatically from `production` | Test host on `testing` first; reboot after kernel updates in a maintenance window; [`update-ubuntu/`](../update-ubuntu/README.md) (`10-mirror-snapshot.sh`, `20-ubuntu-host-update.sh`) |
 | Container image updates | per vendor release, at least monthly for security fixes | New digest outside → transfer → test VM (PBS restore of apps1 into an isolated network) → production; follow GitLab's required upgrade stops |
 | Certificates | automatic (certmonger) | Check alerts; `getcert list` |
 | OpenSCAP rescan | monthly and after major changes | Tailored scan, compare with last report |

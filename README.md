@@ -29,6 +29,7 @@ Anleitungen und Skripte für eine Air-gapped-Infrastruktur: FreeIPA auf Rocky Li
 | Pfad / Path | Inhalt / Contents |
 | --- | --- |
 | [`docs/ubuntu-hardening-en.md`](docs/ubuntu-hardening-en.md) | Hardening Ubuntu Server 26.04 (CIS L2) with GitLab and Artifactory as containers; Podman rootless, Docker rootful and Docker rootless as variants (English) |
+| [`update-ubuntu/README.md`](update-ubuntu/README.md) | Update tooling: verified Ubuntu and Docker CE mirror snapshots with channels, host update with pre-checks, reboot and post-checks |
 | [`prompts/generate-ubuntu-hardening-guide.md`](prompts/generate-ubuntu-hardening-guide.md) | English prompt for the guide |
 
 ### OpenSCAP
@@ -58,7 +59,7 @@ Die Anleitungen und Skripte sind noch nicht auf echten Systemen getestet. Stand 
 | Proxmox ([`update-proxmox/`](update-proxmox/README.md#tested)) | Mirror script against a GPG-signed mock repository, node update script with stub commands. Not yet run on a real cluster. |
 | SCAP ([`scap/`](scap/README.md#tested)) | Local web server instead of the internet and a stub in place of `oscap`. Not yet run against real SSG content. |
 | Tailoring ([`tailoring/`](tailoring/README.md)) | CI builds every target against the pinned SSG release and verifies it with `oscap`; the deviations are examples. |
-| Ubuntu | Guide only; mirror and update tooling for Ubuntu does not exist yet. |
+| Ubuntu ([`update-ubuntu/`](update-ubuntu/README.md#tested)) | Mirror script against GPG-signed mock Ubuntu and Docker CE repositories, host update script with stub commands. Not yet run on a real host. |
 
 Alle Namen, Netze und Pfade sind Beispielwerte (`ipa.intern.example.de`, `10.10.0.0/24`, …) und müssen angepasst werden. Echte Standortdaten (Hostnamen, IP-Pläne, Schlüssel, Keytabs, Scan-Ergebnisse) gehören nicht in dieses Repository; CI prüft jeden Push per ShellCheck und gitleaks.
 
