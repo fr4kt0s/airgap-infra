@@ -113,7 +113,7 @@ An autoinstall file creates the CIS partition layout, points APT at the internal
       source: {id: ubuntu-server-minimal}
       identity:
         hostname: apps1
-        username: notfall
+        username: breakglass
         password: "<hash from: openssl passwd -6>"
       ssh:
         install-server: true
@@ -243,7 +243,7 @@ The base hardening turns off everything the host does not need and locks down th
     KbdInteractiveAuthentication no
     PubkeyAuthentication yes
     GSSAPIAuthentication yes
-    AllowGroups admins notfall svc-ansible
+    AllowGroups admins breakglass svc-ansible
     X11Forwarding no
     AllowTcpForwarding no
     AllowAgentForwarding no
@@ -256,7 +256,7 @@ The base hardening turns off everything the host does not need and locks down th
     Banner /etc/issue.net
     ```
 
-    `admins` and `svc-ansible` are FreeIPA groups (step 6); create a local group `notfall` with the local break-glass user so console-independent access survives an IPA outage. Test with a second session before closing the first: `sshd -t && systemctl restart ssh`.
+    `admins` and `svc-ansible` are FreeIPA groups (step 6); create a local group `breakglass` with the local break-glass user so console-independent access survives an IPA outage. Test with a second session before closing the first: `sshd -t && systemctl restart ssh`.
 4. **Firewall: nftables only.** `/etc/nftables.conf`:
 
     ```
@@ -393,7 +393,7 @@ The base hardening turns off everything the host does not need and locks down th
     root_unlock_time = 60
     ```
 
-    Enable faillock in the PAM stack with `pam-auth-update` (create a profile in `/usr/share/pam-configs/` that adds `pam_faillock.so preauth` and `authfail` lines if your release does not ship one), then test a wrong password with the `notfall` account at the console.
+    Enable faillock in the PAM stack with `pam-auth-update` (create a profile in `/usr/share/pam-configs/` that adds `pam_faillock.so preauth` and `authfail` lines if your release does not ship one), then test a wrong password with the `breakglass` account at the console.
 9. **auditd.** `/etc/audit/rules.d/50-hardening.rules`:
 
     ```
@@ -1059,7 +1059,7 @@ The host goes into production when every row below gives its expected result.
 | Test | Expected result |
 | --- | --- |
 | OpenSCAP scan with the tailoring file | only the deviations from section 14 fail |
-| `ssh notfall@10.20.1.11` / `@10.20.1.12` | no host SSH on service IPs (GitLab SSH answers on .11) |
+| `ssh breakglass@10.20.1.11` / `@10.20.1.12` | no host SSH on service IPs (GitLab SSH answers on .11) |
 | `ssh 10.20.1.10` from outside the admin VLAN | timeout |
 | `nmap -p- 10.20.1.10-12` from a client network | only 22 and 443 on .11, 443 on .12 |
 | Rootless variants: `ps -o user,pid,cmd -C conmon,pasta,rootlesskit` | processes run as `svc-apps`, not root |
@@ -1088,7 +1088,7 @@ The host goes into production when every row below gives its expected result.
 **Emergencies**
 
 - *Host compromised or broken:* isolate the VM (Proxmox firewall), keep a snapshot for analysis, rebuild from the autoinstall file, restore application backups, rotate all secrets (DB password, GitLab runner tokens, LDAP bind passwords).
-- *FreeIPA down:* services keep running (local `svc-apps`); log in with `notfall` via SSH key or console.
+- *FreeIPA down:* services keep running (local `svc-apps`); log in with `breakglass` via SSH key or console.
 - *Certificate expired:* `getcert list` shows the reason; fix FreeIPA reachability, then `getcert resubmit`.
 
 ## Deliberate deviations and open items

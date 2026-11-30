@@ -1,6 +1,6 @@
 # Updating Proxmox VE / PBS in an air-gapped network
 
-Updates reach the cluster in five stages: mirror outside, transfer, verified snapshot inside, one node on `testing`, then all others one by one from `production`. Belongs to the [Proxmox rollout guide](../docs/proxmox-airgap-rollout-en.md) (German: [Einführung](../docs/proxmox-einfuehrung-airgap.md)).
+Updates reach the cluster in five stages: mirror outside, transfer, verified snapshot inside, one node on `testing`, then all others one by one from `production`. Belongs to the [Proxmox rollout guide](../docs/proxmox-airgap-rollout-en.md).
 
 | File | Runs on | Purpose |
 | --- | --- | --- |

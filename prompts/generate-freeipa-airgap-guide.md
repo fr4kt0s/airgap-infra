@@ -15,7 +15,7 @@ You are a senior Linux and identity-management engineer. Write a step-by-step gu
 - Admin workstations: Linux, enrolled in FreeIPA.
 - Time: two internal NTP sources (GPS or DCF77).
 - Applications to connect via LDAP: GitLab (self-managed), JFrog Artifactory, Proxmox VE.
-- Example values to use consistently: domain ipa.intern.example.de, realm IPA.INTERN.EXAMPLE.DE, servers ipa1/ipa2/ipa3, admin VLAN 10.10.0.0/24, server network 10.20.0.0/16, local break-glass account "notfall".
+- Example values to use consistently: domain ipa.intern.example.de, realm IPA.INTERN.EXAMPLE.DE, servers ipa1/ipa2/ipa3, admin VLAN 10.10.0.0/24, server network 10.20.0.0/16, local break-glass account "breakglass".
 </environment>
 
 <decisions>

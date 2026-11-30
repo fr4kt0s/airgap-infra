@@ -1,11 +1,11 @@
-# /etc/yum.repos.d/intern-rocky.repo  – auf jedem FreeIPA-Server (Rocky Linux 9)
+# /etc/yum.repos.d/intern-rocky.repo  - on every FreeIPA server (Rocky Linux 9)
 #
-# Kanal wählen:  echo production > /etc/dnf/vars/repochannel   (produktive Server)
-#                echo testing    > /etc/dnf/vars/repochannel   (Test-Server)
+# Choose channel: echo production > /etc/dnf/vars/repochannel   (production servers)
+#                 echo testing    > /etc/dnf/vars/repochannel   (test servers)
 #
-# Die Original-Repos abschalten:
+# Disable the original repositories:
 #   dnf config-manager --set-disabled baseos appstream extras
-# Rocky-Schlüssel liegt bereits unter /etc/pki/rpm-gpg/ (Paket rocky-gpg-keys).
+# The Rocky key is already in /etc/pki/rpm-gpg/ (package rocky-gpg-keys).
 
 [intern-baseos]
 name=Rocky Linux $releasever - BaseOS (intern, $repochannel)
