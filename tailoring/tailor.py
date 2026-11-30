@@ -498,7 +498,12 @@ def cmd_build(args, targets, probs):
 
 
 def cmd_verify(args, targets, probs):
-    """Let oscap load each built file against the content and confirm the selections took effect."""
+    """Let oscap load each built file against the content and confirm the selections took effect.
+
+    Uses 'oscap xccdf generate guide', which resolves the tailored profile without evaluating any
+    rule: a full 'eval' would scan the build machine itself and can run for a long time when the
+    content applies to it (e.g. Ubuntu content on an Ubuntu CI runner).
+    """
     for name in args.targets:
         if name not in targets:
             probs.error(name, "unknown target")
@@ -509,28 +514,25 @@ def cmd_verify(args, targets, probs):
         t = targets[name]
         xml = Path(args.out) / f"{name}-tailoring.xml"
         ds = Path(args.ds_dir) / t["check_datastream"]
-        res = Path(args.out) / f"{name}-verify-results.xml"
+        guide = ""
         for cmd in (["oscap", "xccdf", "validate", "--skip-schematron", str(xml)],
-                    ["oscap", "xccdf", "eval", "--tailoring-file", str(xml), "--profile",
-                     t["tailored_profile"], "--results", str(res), str(ds)]):
-            # eval exits 2 when rules fail or are not applicable on this machine; only >2 is an error
+                    ["oscap", "xccdf", "generate", "guide", "--tailoring-file", str(xml),
+                     "--profile", t["tailored_profile"], str(ds)]):
             p = subprocess.run(cmd, capture_output=True, text=True)
-            if p.returncode not in (0, 2) or (cmd[2] == "validate" and p.returncode):
-                print(f"ERROR   {name}: {' '.join(cmd[:3])} failed:\n{p.stdout}{p.stderr}", file=sys.stderr)
+            if p.returncode:
+                print(f"ERROR   {name}: {' '.join(cmd[:4])} failed:\n{p.stdout[-2000:]}{p.stderr}", file=sys.stderr)
                 bad += 1
                 break
+            guide = p.stdout
         else:
-            tr = next(ET.parse(res).getroot().iter(X + "TestResult"))
-            got = {r.get("idref"): r.findtext(X + "result") for r in tr.findall(X + "rule-result")}
-            res.unlink()
             before = bad
             for d in t["devs"]:
                 if d["kind"] != "rule":
                     continue
-                r = got.get(RULE_PREFIX + d["id"])
-                ok = (r == "notselected") if d["action"] == "unselect" else (r not in (None, "notselected"))
-                if not ok:
-                    print(f"ERROR   {name}: {d['action']} {d['id']} has no effect in oscap (result {r})", file=sys.stderr)
+                listed = f'{RULE_PREFIX}{d["id"]}"' in guide
+                if listed != (d["action"] == "select"):
+                    print(f"ERROR   {name}: {d['action']} {d['id']} has no effect in oscap "
+                          f"(rule {'still' if listed else 'not'} in the tailored profile)", file=sys.stderr)
                     bad += 1
             if bad == before:
                 print(f"ok: {xml.name} loads in oscap and all {sum(d['kind'] == 'rule' for d in t['devs'])} rule selections take effect")
