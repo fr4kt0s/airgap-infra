@@ -1,0 +1,136 @@
+# Configuration rules for network devices, checked by ../check-configs.py against the
+# configurations Oxidized backs up. A starting point: align it with the CIS benchmark or
+# DISA STIG for your platforms and test every rule against a real configuration first.
+#
+# Schema per rule:
+#   id              unique, stable (used in exceptions, monitoring and tickets)
+#   title           what the rule requires, one line
+#   models          Oxidized model names the rule applies to (router.db column 3)
+#   severity        crit | warn
+#   reason          why the rule exists
+#   must_match      regex that must occur in the configuration (optional)
+#   must_not_match  regex that must not occur (optional; at least one of the two)
+#   flags           optional list: ignorecase, dotall (MULTILINE is always on)
+#   except          optional list of accepted deviations:
+#                   {node, reason, ticket, review_by: YYYY-MM-DD}; after review_by the
+#                   finding counts again
+#
+# Regexes see the configuration exactly as Oxidized stores it. Cisco: Oxidized strips some
+# volatile lines; defaults that IOS does not print cannot be checked with must_match.
+
+rules:
+  # --- Cisco IOS / IOS-XE (Oxidized model: ios) ------------------------------------------
+  - id: ios-aaa-new-model
+    title: AAA is enabled
+    models: [ios]
+    severity: crit
+    reason: Central authentication and command authorisation need AAA.
+    must_match: '^aaa new-model$'
+
+  - id: ios-no-telnet
+    title: VTY lines accept SSH only
+    models: [ios]
+    severity: crit
+    reason: Telnet sends credentials in clear text.
+    must_not_match: '^ transport input (all|telnet|.*\btelnet\b)'
+
+  - id: ios-vty-access-class
+    title: VTY lines are restricted with an access-class
+    models: [ios]
+    severity: crit
+    reason: Management access only from the admin VLAN and the backup host.
+    must_match: '^line vty .*\n(?: .*\n)*? access-class \S+ in'
+
+  - id: ios-no-ssh-v1
+    title: SSH version 1 is not enabled
+    models: [ios]
+    severity: crit
+    reason: SSHv1 is broken.
+    must_not_match: '^ip ssh version 1$'
+
+  - id: ios-enable-secret
+    title: No enable password, only enable secret
+    models: [ios]
+    severity: crit
+    reason: '"enable password" is stored reversibly.'
+    must_not_match: '^enable password '
+
+  - id: ios-user-secret
+    title: Local users use secret (hashed), not password
+    models: [ios]
+    severity: crit
+    reason: '"username ... password" is stored reversibly (type 0 or 7).'
+    must_not_match: '^username \S+( privilege \d+)? password '
+
+  - id: ios-password-encryption
+    title: service password-encryption is on
+    models: [ios]
+    severity: warn
+    reason: Hides remaining type-0 passwords from casual viewing; not a real protection.
+    must_match: '^service password-encryption$'
+
+  - id: ios-no-http-server
+    title: HTTP server is off
+    models: [ios]
+    severity: crit
+    reason: The web UI is not used; it widens the attack surface.
+    must_not_match: '^ip http server$'
+
+  - id: ios-no-snmp-community
+    title: No SNMPv1/v2c communities
+    models: [ios]
+    severity: crit
+    reason: Communities are clear-text passwords; use SNMPv3 with authPriv.
+    must_not_match: '^snmp-server community '
+
+  - id: ios-ntp
+    title: NTP servers are configured
+    models: [ios]
+    severity: warn
+    reason: Correct time for logs and certificates.
+    must_match: '^ntp server '
+
+  - id: ios-logging-host
+    title: Logs go to the central log server
+    models: [ios]
+    severity: warn
+    reason: Log evidence must survive a device compromise or reboot.
+    must_match: '^logging (host )?\d+\.\d+\.\d+\.\d+'
+
+  - id: ios-login-banner
+    title: A login banner is set
+    models: [ios]
+    severity: warn
+    reason: Legal notice before login.
+    must_match: '^banner (login|motd) '
+
+  - id: ios-exec-timeout
+    title: No unlimited session timeout
+    models: [ios]
+    severity: warn
+    reason: Idle admin sessions must close.
+    must_not_match: '^ exec-timeout 0( 0)?$'
+
+  # --- OPNsense (Oxidized model: opnsense, config.xml) -----------------------------------
+  # Element names follow OPNsense 26.x config.xml; check them against your version.
+  - id: opn-ssh-no-password
+    title: SSH password login is disabled
+    models: [opnsense]
+    severity: crit
+    reason: Admins log in with keys only.
+    must_not_match: '<passwordauth>1</passwordauth>'
+
+  - id: opn-webgui-https
+    title: Web UI uses HTTPS
+    models: [opnsense]
+    severity: crit
+    reason: No clear-text admin sessions.
+    must_match: '<webgui>.*?<protocol>https</protocol>.*?</webgui>'
+    flags: [dotall]
+
+  - id: opn-ntp
+    title: Time servers are configured
+    models: [opnsense]
+    severity: warn
+    reason: Correct time for logs, certificates and VPN.
+    must_match: '<timeservers>\S+</timeservers>'

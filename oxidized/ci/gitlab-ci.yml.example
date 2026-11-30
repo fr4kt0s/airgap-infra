@@ -1,0 +1,12 @@
+# .gitlab-ci.yml for the GitLab project netops/network-configs (optional; needs a GitLab
+# Runner with a Python image from Artifactory). Runs the same rule check on every push
+# from Oxidized, so findings also appear on the commit in GitLab.
+# Copy check-configs.py, rules/baseline.yaml and router.db into the project's ci/ folder
+# (or include them from a separate project), and adjust the image path.
+check-configs:
+  image: artifactory.intern.example.de/docker-remote/library/python@sha256:<digest>
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+  script:
+    - pip install --no-index --find-links ci/wheels pyyaml   # wheel mirrored into ci/wheels
+    - python3 ci/check-configs.py --rules ci/baseline.yaml --router-db ci/router.db --configs .

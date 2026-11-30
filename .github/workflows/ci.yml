@@ -44,3 +44,17 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Organisation-owned repos additionally need GITLEAKS_LICENSE (free key from gitleaks.io).
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  oxidized-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install PyYAML
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends python3-yaml
+      - name: Rule check, wrapper and Checkmk check against mock data
+        run: oxidized/tests/run-tests.sh

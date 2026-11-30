@@ -36,12 +36,19 @@ Guides and scripts for an air-gapped infrastructure: FreeIPA on Rocky Linux 9, P
 | [`scap/README.md`](scap/README.md) | SCAP tooling: fetch and verify content bundles outside, import with `testing`/`production` channels, host scan script with systemd timer and Checkmk check |
 | [`tailoring/README.md`](tailoring/README.md) | Tailoring as code: deviations per role and host in YAML with justification and review dates, generated auditor reports, CI checks and signed releases; roles FreeIPA (example host `ipa1`), Ubuntu app servers (`apps1`), Proxmox VE and PBS (the last three provisional) |
 
+### Network devices
+
+| Path | Contents |
+| --- | --- |
+| [`docs/oxidized-airgap-en.md`](docs/oxidized-airgap-en.md) | Configuration backup of switches and firewalls with Oxidized on a hardened VM: SSH keys only, history in GitLab, rule checks, Checkmk |
+| [`oxidized/README.md`](oxidized/README.md) | Oxidized tooling: configuration and Quadlet unit, rule check with YAML rules and expiring exceptions, systemd timer, Checkmk local check, offline tests |
+
 ### General
 
 | Path | Contents |
 | --- | --- |
 | [`SECURITY.md`](SECURITY.md) | How to report security issues |
-| [`.github/workflows/`](.github/workflows/) | CI: ShellCheck and gitleaks on every push and PR; tailoring checks on changes to `tailoring/` and weekly for overdue reviews |
+| [`.github/workflows/`](.github/workflows/) | CI: ShellCheck, gitleaks and the Oxidized tests on every push and PR; tailoring checks on changes to `tailoring/` and weekly for overdue reviews |
 
 ## Status
 
@@ -54,5 +61,6 @@ Guides and scripts are not yet tested on real systems. Per area:
 | SCAP ([`scap/`](scap/README.md#tested)) | Local web server instead of the internet and a stub in place of `oscap`. Not yet run against real SSG content. |
 | Tailoring ([`tailoring/`](tailoring/README.md)) | CI builds every target against the pinned SSG release and verifies it with `oscap`; the deviations are examples, Ubuntu and Proxmox lists are provisional until the first real scans. |
 | Ubuntu ([`update-ubuntu/`](update-ubuntu/README.md#tested)) | Mirror script against GPG-signed mock Ubuntu and Docker CE repositories, host update script with stub commands. Not yet run on a real host. |
+| Oxidized ([`oxidized/`](oxidized/README.md#tested)) | Rule check, wrapper and Checkmk check against mock configurations, a local git repository and a stand-in API (runs in CI). Not yet run with a real Oxidized instance or devices. |
 
 All names, networks and paths are examples (`ipa.intern.example.de`, `10.10.0.0/24`, …) and must be adapted. Real site data (host names, IP plans, keys, keytabs, scan results) does not belong in this repository; CI runs ShellCheck and a gitleaks secret scan on every push.
