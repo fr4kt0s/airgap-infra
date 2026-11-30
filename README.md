@@ -16,6 +16,7 @@ FreeIPA in einem Air-gapped-Netz einführen und betreiben: Rocky Linux 9 auf Pro
 | [`prompts/generate-freeipa-airgap-guide.md`](prompts/generate-freeipa-airgap-guide.md) | English prompt that generates this guide (and the update tooling) |
 | [`prompts/generate-proxmox-airgap-guide.md`](prompts/generate-proxmox-airgap-guide.md) | English prompt for the matching Proxmox VE / PBS rollout guide in the same air-gapped environment (and its update tooling) |
 | [`update-proxmox/README.md`](update-proxmox/README.md) | Update tooling for Proxmox VE / PBS: verified mirror snapshots with channels, rolling node update with maintenance mode and Ceph checks |
+| [`update-ubuntu/README.md`](update-ubuntu/README.md) | Update tooling for Ubuntu 26.04 hosts: verified Ubuntu and Docker CE mirror snapshots with channels, host update with pre-checks, reboot and post-checks |
 | [`prompts/generate-ubuntu-hardening-guide.md`](prompts/generate-ubuntu-hardening-guide.md) | English prompt for hardening Ubuntu Server 26.04 with containerized GitLab/Artifactory (three runtime variants) |
 | [`docs/openscap-airgap-tutorial-en.md`](docs/openscap-airgap-tutorial-en.md) | OpenSCAP tutorial: compliance and vulnerability scans, reports, tailoring, getting SSG/OVAL content into the air gap (English) |
 | [`tailoring/README.md`](tailoring/README.md) | OpenSCAP tailoring as code: deviations per role and host in YAML with justification, review dates, generated reports, CI checks and signed releases; example FreeIPA server `ipa1` (English) |
