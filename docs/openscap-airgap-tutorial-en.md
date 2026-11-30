@@ -244,7 +244,7 @@ Results stay on each host under `/var/lib/scap/results/` (root-only). Collect th
 | Hosts | Data stream | Default profile | OVAL feed | Notes |
 | --- | --- | --- | --- | --- |
 | Ubuntu 26.04 (apps1 …) | `ssg-ubuntu2604-ds.xml` | `cis_level2_server` (if present in the release) | `ubuntu-resolute-usn` | Check `oscap info` for the CIS profile; use the `cve` feed in addition if you want to see unfixed CVEs too |
-| Rocky Linux 9 (ipa1–ipa3) | `ssg-rl9-ds.xml` | `cis` (CIS Level 2 Server) | `rocky-9` | See the Rocky OVAL note below; never remediate on running IPA servers |
+| Rocky Linux 9 (ipa1–ipa3) | `ssg-rl9-ds.xml` (from Rocky's `scap-security-guide` RPM, not in upstream releases; see `RPM_CONTENT` in [`scap-sources.conf`](../scap/scap-sources.conf)) | `cis` (CIS Level 2 Server) | `rocky-9` | See the Rocky OVAL note below; never remediate on running IPA servers |
 | Proxmox VE / PBS (Debian 13) | `ssg-debian13-ds.xml` if the release has it | `standard` | `debian-trixie` | Proxmox is hardened "defaults plus targeted", so compliance results are informational. The Debian feed does not cover Proxmox's own packages (kernel, QEMU, ZFS, PVE); they appear neither as vulnerable nor as fixed |
 
 **Rocky OVAL.** Users reported in the Rocky Linux forum that Rocky's OVAL file `org.rockylinux.rlsa-9.xml.bz2` was no longer updated after 2024, while Red Hat builds its `rhel-9.oval.xml.bz2` daily. Check the file date when you fetch it. Red Hat's feed checks for Red Hat Enterprise Linux and does not apply to Rocky as-is. If Rocky's feed is stale, use the security metadata in the mirrored Rocky repositories instead (`dnf updateinfo list --security` on the IPA servers against the internal mirror), and keep OVAL scanning for Ubuntu and Debian.

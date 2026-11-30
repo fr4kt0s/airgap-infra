@@ -325,6 +325,6 @@ Add a weekly pipeline schedule for the review dates.
 
 ## Known limitations
 
-- **No Rocky data stream upstream.** The upstream SSG releases have no `ssg-rl9-ds.xml`. On the hosts it comes from Rocky's `scap-security-guide` package. CI therefore checks the FreeIPA rule IDs against `ssg-rhel9-ds.xml` (`check_datastream` in the role file), which the Rocky package is rebuilt from. Run `check --ds-dir` against the Rocky data stream from the package too, before a release.
+- **No Rocky data stream upstream.** The upstream SSG releases have no `ssg-rl9-ds.xml`. `scap/10-fetch-scap-content.sh` takes it from Rocky's signed `scap-security-guide` package (`RPM_CONTENT` in `scap-sources.conf`). CI therefore checks the FreeIPA rule IDs against `ssg-rhel9-ds.xml` (`check_datastream` in the role file), which the Rocky package is rebuilt from. Run `check --ds-dir` against the Rocky data stream from the package too, before a release.
 - **Ubuntu 26.04 and Proxmox are not here yet.** SSG 0.1.83 contains `ssg-ubuntu2604-ds.xml`, but with no profiles yet. Add the roles `ubuntu-app` and `proxmox` after the first real scan of each, in the same format.
 - **`set-value` is checked, but not verified in a scan.** `verify` confirms that each `select`/`unselect` takes effect. For a `set-value`, it only confirms that the variable exists.
