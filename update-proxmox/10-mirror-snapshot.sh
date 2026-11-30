@@ -19,6 +19,7 @@
 #
 # --deep additionally checks the SHA256 of every .deb listed in the Packages indexes (slow).
 # Needs: coreutils, findutils, gpgv, xz-utils, gzip, awk.
+# Also used for the Ubuntu / Docker CE mirrors through update-ubuntu/10-mirror-snapshot.sh.
 
 set -Eeuo pipefail
 
@@ -53,6 +54,24 @@ switch_link() {   # atomic channel switch
     log "channel $channel -> $name"
 }
 
+# One Packages index per directory, best compression first (Docker CE ships no .xz).
+packages_indexes() {
+    find "$1" -type f \( -name Packages.xz -o -name Packages.gz -o -name Packages \) -printf '%h\n' | sort -u \
+        | while read -r d; do
+            for f in Packages.xz Packages.gz Packages; do
+                if [[ -f $d/$f ]]; then echo "$d/$f"; break; fi
+            done
+        done
+}
+
+read_index() {
+    case $1 in
+        *.xz) xzcat "$1" ;;
+        *.gz) zcat "$1" ;;
+        *)    cat "$1" ;;
+    esac
+}
+
 # Verify InRelease signature and the hashes of all listed index files of one mirror.
 verify_mirror() {
     local base=$1 id=$2 suite=$3 keyring=$4 deep=$5
@@ -82,8 +101,8 @@ verify_mirror() {
                 echo "$sum  $base/$id/$file" | sha256sum --check --quiet --status \
                     || die "$id: SHA256 mismatch $file"
                 debs=$((debs + 1))
-            done < <(xzcat -f "$pk" | awk '/^Filename:/ {f=$2} /^SHA256:/ {s=$2} /^$/ {if (f && s) print s, f; f=""; s=""} END {if (f && s) print s, f}')
-        done < <(find "$dists" -name 'Packages.xz' -type f)
+            done < <(read_index "$pk" | awk '/^Filename:/ {f=$2} /^SHA256:/ {s=$2} /^$/ {if (f && s) print s, f; f=""; s=""} END {if (f && s) print s, f}')
+        done < <(packages_indexes "$dists")
     fi
     local extra=""
     if [[ $deep == 1 ]]; then extra=", $debs packages ok"; fi
@@ -137,7 +156,7 @@ cmd_create() {
     chmod -R a+rX "$dst"
     switch_link testing "$name"
     prune
-    log "done. Update pve1 from channel 'testing', then: $0 promote"
+    log "done. Update the test host(s) from channel 'testing' (${TEST_HOSTS:-pve1}), then: ${PROG:-$0} promote"
 }
 
 cmd_list() {
@@ -166,5 +185,5 @@ case "${1:-}" in
     verify)   [[ -n ${2:-} && ${2:-} != --* ]] || die "snapshot name missing"
               verify_snapshot "$SNAPDIR/$2" "$deep" ;;
     list)     cmd_list ;;
-    *)        sed -n '2,24p' "$0"; exit 2 ;;
+    *)        sed -n '2,22p' "$0"; exit 2 ;;
 esac

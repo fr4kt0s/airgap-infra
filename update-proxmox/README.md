@@ -5,7 +5,7 @@ Updates reach the cluster in five stages: mirror outside, transfer, verified sna
 | File | Runs on | Purpose |
 | --- | --- | --- |
 | [`mirrors.conf`](mirrors.conf) | internal mirror | Mirror IDs, suites and the keyring that signs each one |
-| [`10-mirror-snapshot.sh`](10-mirror-snapshot.sh) | internal mirror | Verifies the imported repositories (InRelease signature, index hashes, optionally every `.deb`), freezes them as a dated snapshot, switches the channels `testing` / `production` |
+| [`10-mirror-snapshot.sh`](10-mirror-snapshot.sh) | internal mirror | Verifies the imported repositories (InRelease signature, index hashes, optionally every `.deb`), freezes them as a dated snapshot, switches the channels `testing` / `production`. Also used for the Ubuntu / Docker CE mirrors by [`update-ubuntu/`](../update-ubuntu/README.md) |
 | [`20-pve-node-update.sh`](20-pve-node-update.sh) | each PVE node | Pre-checks, HA maintenance mode, Ceph `noout`, `apt-get dist-upgrade`, reboot with automatic continuation, wait for quorum and Ceph, leave maintenance |
 
 ## Prerequisites
