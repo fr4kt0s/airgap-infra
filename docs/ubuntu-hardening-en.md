@@ -484,21 +484,12 @@ The CIS profile is applied once before any container runtime is installed; after
     ```
 
     Read `/root/cis-fix.sh` before running it. Remove fixes that conflict with this guide (e.g. ones that reinstall `ufw` or disable GSSAPI for SSH), run it, reboot, scan again.
-4. **Tailoring file** for the deviations from section 14. Rule IDs differ between content versions; take the exact IDs from the report:
-
-    ```
-    autotailor --new-profile-id apps_cis_l2 --output /root/apps-cis-tailoring.xml \
-      --unselect xccdf_org.ssgproject.content_rule_package_ufw_installed \
-      --unselect xccdf_org.ssgproject.content_rule_sshd_disable_gssapi_auth \
-      $DS $P
-    # variant 7B only, additionally:
-    #  --unselect xccdf_org.ssgproject.content_rule_sysctl_net_ipv4_ip_forward
-    ```
+4. **Tailoring file** for the deviations from section 14. It is maintained in Git, not written on the host: role [`tailoring/roles/ubuntu-app.yaml`](../tailoring/roles/ubuntu-app.yaml) (firewall alternative nftables instead of ufw/iptables, journald forwarding to rsyslog, GSSAPI for SSH), host [`tailoring/hosts/apps1.yaml`](../tailoring/hosts/apps1.yaml) (add `sysctl_net_ipv4_ip_forward` for variant 7B). The list is provisional until the first scan with 26.04 content; take the exact IDs from that report and change the YAML as described in [`tailoring/README.md`](../tailoring/README.md). Install the built file as `/etc/scap/tailoring.xml`.
 5. **Scan-only from now on:**
 
     ```
-    oscap xccdf eval --tailoring-file /root/apps-cis-tailoring.xml \
-      --profile <profile ID from the tailoring file> \
+    oscap xccdf eval --tailoring-file /etc/scap/tailoring.xml \
+      --profile xccdf_org.ssgproject.content_profile_ubuntu_app_cis_l2 \
       --report /root/cis-$(date +%F).html $DS
     ```
 

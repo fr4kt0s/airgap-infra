@@ -10,6 +10,8 @@ The example is the FreeIPA server `ipa1` (Rocky Linux 9, CIS Level 2 Server, see
 | --- | --- |
 | [`roles/freeipa-server.yaml`](roles/freeipa-server.yaml) | Deviations that apply to every FreeIPA server. One file per role. |
 | [`hosts/ipa1.yaml`](hosts/ipa1.yaml) | The host `ipa1`: inherits its role and lists host-only deviations. One file per host. |
+| [`roles/ubuntu-app.yaml`](roles/ubuntu-app.yaml), [`hosts/apps1.yaml`](hosts/apps1.yaml) | Ubuntu 26.04 application servers (CIS Level 2), **provisional** until the first scan with 26.04 content |
+| [`roles/proxmox-ve.yaml`](roles/proxmox-ve.yaml), [`roles/proxmox-backup.yaml`](roles/proxmox-backup.yaml) | Proxmox VE nodes and PBS (Debian 13 `standard`, informational), **provisional** until the first real scan |
 | [`reports/`](reports/) | Generated deviation tables for the acceptance and for auditors (one per role and host). Committed, never edited. |
 | [`tailor.py`](tailor.py) | Checks the YAML, writes the reports, builds the tailoring XML and verifies it with `oscap`. |
 | `dist/` | Build output (tailoring XML + `.sha256`). Not committed. |
@@ -326,5 +328,5 @@ Add a weekly pipeline schedule for the review dates.
 ## Known limitations
 
 - **No Rocky data stream upstream.** The upstream SSG releases have no `ssg-rl9-ds.xml`. `scap/10-fetch-scap-content.sh` takes it from Rocky's signed `scap-security-guide` package (`RPM_CONTENT` in `scap-sources.conf`). CI therefore checks the FreeIPA rule IDs against `ssg-rhel9-ds.xml` (`check_datastream` in the role file), which the Rocky package is rebuilt from. Run `check --ds-dir` against the Rocky data stream from the package too, before a release.
-- **Ubuntu 26.04 and Proxmox are not here yet.** SSG 0.1.83 contains `ssg-ubuntu2604-ds.xml`, but with no profiles yet. Add the roles `ubuntu-app` and `proxmox` after the first real scan of each, in the same format.
+- **Ubuntu 26.04 and Proxmox roles are provisional.** SSG 0.1.83 contains `ssg-ubuntu2604-ds.xml`, but with no profiles yet, so `ubuntu-app` is checked against the Ubuntu 24.04 content (`check_datastream`). Switch `check_datastream` to `ssg-ubuntu2604-ds.xml` once a release has the CIS profile. Confirm all entries of `ubuntu-app`, `proxmox-ve` and `proxmox-backup` against the first real scan of each role.
 - **`set-value` is checked, but not verified in a scan.** `verify` confirms that each `select`/`unselect` takes effect. For a `set-value`, it only confirms that the variable exists.
