@@ -1,0 +1,130 @@
+# Tailoring for the Ubuntu 26.04 application servers (GitLab, Artifactory as containers),
+# CIS Level 2 Server. See docs/ubuntu-hardening-en.md, "Deliberate deviations".
+#
+# PROVISIONAL: upstream SSG has no CIS profile for Ubuntu 26.04 yet (0.1.80: no data stream,
+# 0.1.83: data stream without profiles). Rule IDs are therefore checked against the Ubuntu 24.04
+# content. Confirm every entry against the first real scan with 26.04 content and remove the
+# ones that do not fail. Example values (tickets, approvers, dates) must be replaced.
+role: ubuntu-app
+description: Ubuntu 26.04 application server (containers), CIS Level 2 Server
+os: Ubuntu 26.04 LTS
+
+datastream: ssg-ubuntu2604-ds.xml
+check_datastream: ssg-ubuntu2404-ds.xml
+
+base_profile: xccdf_org.ssgproject.content_profile_cis_level2_server
+tailored_profile: xccdf_org.ssgproject.content_profile_ubuntu_app_cis_l2
+
+owners:
+  - "@fr4kt0s"
+  - team-apps
+
+# Runtime-specific deviations (variant 7B Docker rootful: IP forwarding) go into the host file.
+deviations:
+  - rule: package_ufw_installed
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; this host uses nftables only, because ufw would conflict with the container rules (ubuntu guide, section 14).
+    compensation: The nftables rules of the same profile stay selected (default deny, loopback, base chains, permanent rules).
+    ticket: SEC-111
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
+
+  - rule: check_ufw_active
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; this host uses nftables only, because ufw would conflict with the container rules (ubuntu guide, section 14).
+    compensation: The nftables rules of the same profile stay selected (default deny, loopback, base chains, permanent rules).
+    ticket: SEC-112
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
+
+  - rule: service_ufw_enabled
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; this host uses nftables only, because ufw would conflict with the container rules (ubuntu guide, section 14).
+    compensation: The nftables rules of the same profile stay selected (default deny, loopback, base chains, permanent rules).
+    ticket: SEC-113
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
+
+  - rule: set_ufw_default_rule
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; this host uses nftables only, because ufw would conflict with the container rules (ubuntu guide, section 14).
+    compensation: The nftables rules of the same profile stay selected (default deny, loopback, base chains, permanent rules).
+    ticket: SEC-114
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
+
+  - rule: set_ufw_loopback_traffic
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; this host uses nftables only, because ufw would conflict with the container rules (ubuntu guide, section 14).
+    compensation: The nftables rules of the same profile stay selected (default deny, loopback, base chains, permanent rules).
+    ticket: SEC-115
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
+
+  - rule: ufw_rules_for_open_ports
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; this host uses nftables only, because ufw would conflict with the container rules (ubuntu guide, section 14).
+    compensation: The nftables rules of the same profile stay selected (default deny, loopback, base chains, permanent rules).
+    ticket: SEC-116
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
+
+  - rule: service_nftables_disabled
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; this host uses nftables only, because ufw would conflict with the container rules (ubuntu guide, section 14).
+    compensation: The nftables rules of the same profile stay selected (default deny, loopback, base chains, permanent rules).
+    ticket: SEC-117
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
+
+  - rule: package_iptables-persistent_installed
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; this host uses nftables only, because ufw/iptables would conflict with the container rules (ubuntu guide, section 14).
+    compensation: The nftables rules of the same profile stay selected (default deny, loopback, base chains, permanent rules).
+    ticket: SEC-118
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
+
+  - rule: set_iptables_default_rule
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; this host uses nftables only, because ufw/iptables would conflict with the container rules (ubuntu guide, section 14).
+    compensation: The nftables rules of the same profile stay selected (default deny, loopback, base chains, permanent rules).
+    ticket: SEC-119
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
+
+  - rule: iptables_rules_for_open_ports
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; this host uses nftables only, because ufw/iptables would conflict with the container rules (ubuntu guide, section 14).
+    compensation: The nftables rules of the same profile stay selected (default deny, loopback, base chains, permanent rules).
+    ticket: SEC-120
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
+
+  - rule: journald_disable_forward_to_syslog
+    action: unselect
+    reason: journald forwards to rsyslog, which sends all logs to the central log server (CIS lets you choose journald upload or rsyslog).
+    compensation: journald_forward_to_syslog and the rsyslog rules stay selected; log server keeps 90 days.
+    ticket: SEC-121
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
+
+  - rule: sshd_disable_gssapi_auth
+    action: unselect
+    reason: Admins log in with Kerberos single sign-on from FreeIPA (GSSAPI).
+    compensation: Kerberos tickets at most 10 hours and only issued after passkey authentication; SSH only on the admin IP from the admin VLAN.
+    ticket: SEC-122
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30

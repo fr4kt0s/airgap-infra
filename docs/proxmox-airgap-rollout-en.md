@@ -218,7 +218,7 @@ Nodes are installed unattended from a prepared ISO, so all three are identical a
 
 Each node keeps the Proxmox defaults and gets targeted hardening of the parts attackers use: package sources, SSH, services, logging and time.
 
-> Optional: an informational OpenSCAP scan (Debian `standard` profile, Debian OVAL feed) per node – see the [OpenSCAP tutorial](openscap-airgap-tutorial-en.md). The Debian feed does not cover Proxmox's own packages.
+> Optional: an informational OpenSCAP scan (Debian `standard` profile, Debian OVAL feed) per node – see the [OpenSCAP tutorial](openscap-airgap-tutorial-en.md). The Debian feed does not cover Proxmox's own packages. Deviations (root SSH between nodes, chrony instead of ntp) are in [`tailoring/roles/proxmox-ve.yaml`](../tailoring/roles/proxmox-ve.yaml) and [`proxmox-backup.yaml`](../tailoring/roles/proxmox-backup.yaml).
 
 1. **Internal repositories and update:** replace the sources with the files from step 2, then:
 
