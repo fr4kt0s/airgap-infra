@@ -1,0 +1,7 @@
+# Host-specific tailoring for ipa1. It inherits every deviation of its role; list here only
+# what applies to this host alone (rare). Workflow: tailoring/README.md.
+host: ipa1
+fqdn: ipa1.ipa.intern.example.de
+extends: freeipa-server
+description: First FreeIPA server (CA renewal master), Rocky Linux 9, CIS Level 2 Server
+deviations: []

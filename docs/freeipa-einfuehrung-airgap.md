@@ -338,16 +338,15 @@ Die Einführung ist abgeschlossen, wenn der CIS-Scan nur noch die dokumentierten
 
 **CIS-Scan mit Tailoring.** Die Regeln, die FreeIPA zwingend verletzt, werden in einer Tailoring-Datei abgewählt und im Abschnitt „Bewusste Abweichungen“ begründet. Welche das sind, zeigt der erste Scan nach der IPA-Installation (typisch: DNS-Server und Webserver entfernen, ggf. GSSAPI für SSH abschalten).
 
-```
-autotailor --new-profile-id ipa_cis --output /root/ipa-cis-tailoring.xml \
-  --unselect xccdf_org.ssgproject.content_rule_package_bind_removed \
-  --unselect xccdf_org.ssgproject.content_rule_package_httpd_removed \
-  /usr/share/xml/scap/ssg/content/ssg-rl9-ds.xml xccdf_org.ssgproject.content_profile_cis
+Die Tailoring-Datei wird nicht von Hand auf dem Server erzeugt, sondern in Git gepflegt: Abweichungen aller IPA-Server stehen in [`tailoring/roles/freeipa-server.yaml`](../tailoring/roles/freeipa-server.yaml), hostspezifische in [`tailoring/hosts/ipa1.yaml`](../tailoring/hosts/ipa1.yaml), die generierte Tabelle für die Abnahme in [`tailoring/reports/ipa1.md`](../tailoring/reports/ipa1.md). Bauen und Installieren der freigegebenen Datei beschreibt [`tailoring/README.md`](../tailoring/README.md) (Englisch), danach:
 
-oscap xccdf eval --tailoring-file /root/ipa-cis-tailoring.xml \
-  --profile <Profil-ID aus der Tailoring-Datei> \
+```
+oscap xccdf eval --tailoring-file /etc/scap/tailoring.xml \
+  --profile xccdf_org.ssgproject.content_profile_freeipa_server_cis \
   --report /root/cis-abnahme.html /usr/share/xml/scap/ssg/content/ssg-rl9-ds.xml
 ```
+
+Zeigt der erste Scan weitere Regeln, die FreeIPA nicht erfüllen kann, kommen sie per Review in die YAML-Datei (README, Schritt 2), nicht per lokalem `autotailor`.
 
 Nur prüfen, nicht `--remediate`. Einzelne Befunde von Hand beheben und danach `ipa-healthcheck` laufen lassen: Es meldet auch falsche Dateirechte, die strengere Vorgaben (z. B. `umask 027`) verursachen können.
 

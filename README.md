@@ -18,6 +18,7 @@ FreeIPA in einem Air-gapped-Netz einführen und betreiben: Rocky Linux 9 auf Pro
 | [`update-proxmox/README.md`](update-proxmox/README.md) | Update tooling for Proxmox VE / PBS: verified mirror snapshots with channels, rolling node update with maintenance mode and Ceph checks |
 | [`prompts/generate-ubuntu-hardening-guide.md`](prompts/generate-ubuntu-hardening-guide.md) | English prompt for hardening Ubuntu Server 26.04 with containerized GitLab/Artifactory (three runtime variants) |
 | [`docs/openscap-airgap-tutorial-en.md`](docs/openscap-airgap-tutorial-en.md) | OpenSCAP tutorial: compliance and vulnerability scans, reports, tailoring, getting SSG/OVAL content into the air gap (English) |
+| [`tailoring/README.md`](tailoring/README.md) | OpenSCAP tailoring as code: deviations per role and host in YAML with justification, review dates, generated reports, CI checks and signed releases; example FreeIPA server `ipa1` (English) |
 | [`scap/README.md`](scap/README.md) | SCAP tooling: fetch/verify content bundles outside, import with `testing`/`production` channels, host scan script with systemd timer and Checkmk check |
 | [`update/README.md`](update/README.md) | Update-Szenario für FreeIPA im Air-gapped-Netz |
 | [`update/10-repo-snapshot.sh`](update/10-repo-snapshot.sh) | Interner Repo-Server: Snapshots anlegen, RPM-Signaturen prüfen, Kanäle `testing`/`production` umschalten |
