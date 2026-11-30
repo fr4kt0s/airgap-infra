@@ -37,7 +37,7 @@ Anleitungen und Skripte für eine Air-gapped-Infrastruktur: FreeIPA auf Rocky Li
 | --- | --- |
 | [`docs/openscap-airgap-tutorial-en.md`](docs/openscap-airgap-tutorial-en.md) | Tutorial: compliance and vulnerability scans, reports, tailoring, getting SSG/OVAL content into the air gap (English) |
 | [`scap/README.md`](scap/README.md) | SCAP tooling: fetch and verify content bundles outside, import with `testing`/`production` channels, host scan script with systemd timer and Checkmk check |
-| [`tailoring/README.md`](tailoring/README.md) | Tailoring as code: deviations per role and host in YAML with justification and review dates, generated auditor reports, CI checks and signed releases; example FreeIPA server `ipa1` |
+| [`tailoring/README.md`](tailoring/README.md) | Tailoring as code: deviations per role and host in YAML with justification and review dates, generated auditor reports, CI checks and signed releases; roles FreeIPA (example host `ipa1`), Ubuntu app servers (`apps1`), Proxmox VE and PBS (the last three provisional) |
 
 ### Allgemein / General
 
@@ -57,7 +57,7 @@ Die Anleitungen und Skripte sind noch nicht auf echten Systemen getestet. Stand 
 | FreeIPA ([`update/`](update/)) | `10-repo-snapshot.sh` gegen ein nachgebautes Repository, `20-ipa-update.sh` nur auf Syntax. Offene Prüfpunkte stehen am Ende der Anleitung. *Snapshot script against a mock repository, update script for syntax only; open items at the end of the guide.* |
 | Proxmox ([`update-proxmox/`](update-proxmox/README.md#tested)) | Mirror script against a GPG-signed mock repository, node update script with stub commands. Not yet run on a real cluster. |
 | SCAP ([`scap/`](scap/README.md#tested)) | Local web server instead of the internet and a stub in place of `oscap`. Not yet run against real SSG content. |
-| Tailoring ([`tailoring/`](tailoring/README.md)) | CI builds every target against the pinned SSG release and verifies it with `oscap`; the deviations are examples. |
+| Tailoring ([`tailoring/`](tailoring/README.md)) | CI builds every target against the pinned SSG release and verifies it with `oscap`; the deviations are examples, Ubuntu and Proxmox lists are provisional until the first real scans. |
 | Ubuntu | Guide only; mirror and update tooling for Ubuntu does not exist yet. |
 
 Alle Namen, Netze und Pfade sind Beispielwerte (`ipa.intern.example.de`, `10.10.0.0/24`, …) und müssen angepasst werden. Echte Standortdaten (Hostnamen, IP-Pläne, Schlüssel, Keytabs, Scan-Ergebnisse) gehören nicht in dieses Repository; CI prüft jeden Push per ShellCheck und gitleaks.
