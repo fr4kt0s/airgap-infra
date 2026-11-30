@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Checkmk local check for Oxidized: copy to /usr/lib/check_mk_agent/local/oxidized_status
+(mode 0755) on the host that runs Oxidized.
+
+Services:
+  Oxidized backups           CRIT if a node's last backup failed or the API is unreachable,
+                             WARN if a node was never backed up or its last run is older
+                             than STALE_H hours
+  Network config compliance  copied from /var/lib/oxidized-check/checkmk.txt
+                             (written by 20-check-backups.sh)
+  Network config check       WARN if that file is older than CHECK_MAX_H hours or missing
+"""
+
+import datetime as dt
+import json
+import os
+import time
+import urllib.request
+
+API = os.environ.get("OX_API", "http://127.0.0.1:8888/nodes.json")
+STALE_H = int(os.environ.get("OX_STALE_H", "26"))
+STATE = os.environ.get("OX_CHECK_FILE", "/var/lib/oxidized-check/checkmk.txt")
+CHECK_MAX_H = int(os.environ.get("OX_CHECK_MAX_H", "26"))
+
+
+def parse_time(value):
+    """Oxidized prints Ruby Time strings, e.g. '2026-11-30 21:00:03 UTC' or '... +0000'."""
+    if not value:
+        return None
+    for fmt in ("%Y-%m-%d %H:%M:%S %Z", "%Y-%m-%d %H:%M:%S %z", "%Y-%m-%dT%H:%M:%S%z"):
+        try:
+            t = dt.datetime.strptime(str(value), fmt)
+            return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
+        except ValueError:
+            continue
+    return None
+
+
+def backups():
+    try:
+        with urllib.request.urlopen(API, timeout=10) as r:
+            nodes = json.load(r)
+    except Exception as e:  # noqa: BLE001 - any failure means the API is unusable
+        print(f'2 "Oxidized backups" - API {API} not reachable: {type(e).__name__}')
+        return
+    now = dt.datetime.now(dt.timezone.utc)
+    failed, never, stale = [], [], []
+    for n in nodes:
+        name = n.get("name", "?")
+        last = n.get("last")
+        if not last:
+            never.append(name)
+            continue
+        if last.get("status") != "success":
+            failed.append(name)
+            continue
+        end = parse_time(last.get("end"))
+        if end and (now - end).total_seconds() > STALE_H * 3600:
+            stale.append(name)
+    state = 2 if failed else (1 if (never or stale) else 0)
+    parts = [f"{len(nodes)} nodes"]
+    for label, lst in (("failed", failed), ("never backed up", never), (f"older than {STALE_H} h", stale)):
+        if lst:
+            parts.append(f"{label}: {', '.join(sorted(lst)[:10])}")
+    metrics = f"nodes={len(nodes)}|failed={len(failed)}|never={len(never)}|stale={len(stale)}"
+    print(f'{state} "Oxidized backups" {metrics} {"; ".join(parts)}')
+
+
+def compliance():
+    try:
+        with open(STATE, encoding="utf-8") as f:
+            print(f.read().rstrip("\n"))
+        age = int(time.time() - os.stat(STATE).st_mtime)
+    except OSError:
+        print(f'1 "Network config check" - no result yet ({STATE} missing)')
+        return
+    state = 1 if age > CHECK_MAX_H * 3600 else 0
+    print(f'{state} "Network config check" age_s={age} last check {age // 3600} h ago')
+
+
+backups()
+compliance()

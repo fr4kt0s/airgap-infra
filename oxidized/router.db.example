@@ -1,0 +1,6 @@
+# Oxidized CSV source: name:ip:model:group
+# No credentials here: Oxidized logs in with the SSH key from the Podman secret.
+sw-core1:10.30.0.1:ios:core
+sw-core2:10.30.0.2:ios:core
+sw-acc1:10.30.0.11:ios:access
+fw1:10.30.0.254:opnsense:firewall

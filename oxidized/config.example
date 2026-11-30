@@ -1,0 +1,63 @@
+---
+# Oxidized configuration for netbackup1 – copy to
+# /srv/containers/svc-netbackup/oxidized/config/config and adapt.
+# Paths are as seen inside the container (/home/oxidized/...).
+username: oxidized
+model: ios
+resolve_dns: false            # use the IPs from router.db, no DNS dependency
+interval: 3600                # back up every device once an hour
+use_syslog: false
+debug: false
+threads: 10
+timeout: 30
+retries: 2
+prompt: !ruby/regexp /^([\w.@-]+[#>]\s?)$/
+next_adds_job: false
+vars:
+  remove_secret: false        # full, restorable backups; the GitLab project is restricted instead
+  auth_methods: ["publickey"] # no passwords: the key comes from a Podman secret
+  ssh_keys: "/home/oxidized/.ssh/id_device"
+groups: {}
+pid: "/home/oxidized/.config/oxidized/pid"
+crash:
+  directory: "/home/oxidized/.config/oxidized/crashes"
+  hostnames: false
+stats:
+  history_size: 10
+input:
+  default: ssh                # never telnet
+  debug: false
+  ssh:
+    secure: true              # verify device host keys against ~/.ssh/known_hosts
+output:
+  default: git
+  git:
+    user: Oxidized
+    email: oxidized@netbackup1.intern.example.de
+    repo: "/home/oxidized/.config/oxidized/repo/network.git"
+source:
+  default: csv
+  csv:
+    file: "/home/oxidized/.config/oxidized/router.db"
+    delimiter: !ruby/regexp /:/
+    map:
+      name: 0
+      ip: 1
+      model: 2
+      group: 3
+hooks:
+  push_to_gitlab:
+    type: githubrepo
+    events: [post_store]      # only when a configuration changed
+    remote_repo: git@gitlab.intern.example.de:netops/network-configs.git
+    publickey: /home/oxidized/.ssh/id_gitlab.pub
+    privatekey: /home/oxidized/.ssh/id_gitlab
+  record_failures:
+    type: exec
+    events: [node_fail]
+    cmd: 'echo "$(date -u +%FT%TZ) $OX_NODE_NAME $OX_ERR_TYPE" >> /home/oxidized/.config/oxidized/failures.txt'
+extensions:
+  oxidized-web:
+    load: true
+    listen: 0.0.0.0           # inside the container; the host publishes it on 127.0.0.1 only
+    port: 8888

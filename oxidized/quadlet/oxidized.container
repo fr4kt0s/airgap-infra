@@ -1,0 +1,31 @@
+# Rootless Podman Quadlet unit for Oxidized.
+# Install as svc-netbackup: ~/.config/containers/systemd/oxidized.container
+# Then: systemctl --user daemon-reload && systemctl --user start oxidized
+[Unit]
+Description=Oxidized network configuration backup
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+# Pin by digest; the image is transferred into the air gap and loaded with podman load.
+Image=docker.io/oxidized/oxidized@sha256:<digest>
+Pull=never
+ContainerName=oxidized
+Volume=%h/oxidized/config:/home/oxidized/.config/oxidized
+Volume=%h/oxidized/ssh/known_hosts:/home/oxidized/.ssh/known_hosts:ro
+Volume=%h/oxidized/ssh/id_gitlab.pub:/home/oxidized/.ssh/id_gitlab.pub:ro
+# Private keys as Podman secrets, not as files in the config volume.
+Secret=oxidized-device-key,type=mount,target=/home/oxidized/.ssh/id_device,uid=30000,gid=30000,mode=0400
+Secret=oxidized-gitlab-key,type=mount,target=/home/oxidized/.ssh/id_gitlab,uid=30000,gid=30000,mode=0400
+# Web UI and API only on the host's loopback; admins use an SSH tunnel.
+PublishPort=127.0.0.1:8888:8888
+Environment=CONFIG_RELOAD_INTERVAL=600
+NoNewPrivileges=true
+PodmanArgs=--memory=1g --pids-limit=512
+
+[Service]
+Restart=always
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

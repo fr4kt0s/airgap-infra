@@ -1,0 +1,24 @@
+[Unit]
+Description=Check backed-up network configurations against the rule file
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=svc-netbackup
+Group=svc-netbackup
+StateDirectory=oxidized-check
+StateDirectoryMode=0755
+ExecStart=/usr/local/sbin/oxidized-check --quiet
+# Exit 1 and 2 are findings, not failures of the service.
+SuccessExitStatus=1 2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadOnlyPaths=/srv/containers/svc-netbackup
+PrivateTmp=true
+PrivateNetwork=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=512M
