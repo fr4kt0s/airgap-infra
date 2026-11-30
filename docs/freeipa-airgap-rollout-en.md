@@ -1,6 +1,6 @@
 # Rolling out FreeIPA in an air-gapped network
 
-As of: 2026-11-28 · German original: [`freeipa-einfuehrung-airgap.md`](freeipa-einfuehrung-airgap.md)
+As of: 2026-11-28
 
 This guide rolls out FreeIPA in thirteen steps: two to three hardened Rocky Linux 9 VMs on Proxmox, admin login with FIDO2 passkeys and Kerberos single sign-on, Ubuntu servers as clients. All packages come from the Rocky DVD and afterwards from the internal repository.
 
@@ -77,7 +77,7 @@ timesource --ntp-server=ntp2.intern.example.de
 network --bootproto=static --ip=10.20.0.11 --netmask=255.255.0.0 --gateway=10.20.0.1 --nameserver=10.20.0.53 --hostname=ipa1.ipa.intern.example.de --activate
 
 rootpw --lock
-user --name=notfall --groups=wheel --iscrypted --password=<hash from: openssl passwd -6>
+user --name=breakglass --groups=wheel --iscrypted --password=<hash from: openssl passwd -6>
 bootloader --iscrypted --password=<hash from: grub2-mkpasswd-pbkdf2>
 
 zerombr
@@ -114,12 +114,12 @@ aide
 
 - **Profile:** `xccdf_org.ssgproject.content_profile_cis` is the "CIS Level 2 – Server" profile in the `scap-security-guide` package. Among other things it sets mount options (`nodev`, `nosuid`, `noexec` for `/tmp`, `/var/tmp`, `/dev/shm`), auditd, AIDE, SSH and password rules.
 - **Order matters:** the profile is applied now, while FreeIPA is not yet installed. Never run a blanket `oscap … --remediate` again later: rules such as "remove DNS server" or "remove web server" would destroy FreeIPA. From then on only scan, with tailoring (step 10).
-- **Account `notfall`** (German for "emergency"): local console account until FreeIPA runs, and break-glass access afterwards. Keep the password sealed.
+- **Account `breakglass`**: local console account until FreeIPA runs, and break-glass access afterwards. Keep the password sealed.
 - **Recovery passphrase:** stays as a second LUKS key after TPM binding. Keep it sealed; do not leave it in the Kickstart file on the server (delete the file after installation, or use a placeholder and enter the passphrase at the console).
 
 ## Step 4: After installation
 
-Before FreeIPA, finish the base hardening and scan it as a baseline. Run all commands as `notfall` with `sudo` at the console.
+Before FreeIPA, finish the base hardening and scan it as a baseline. Run all commands as `breakglass` with `sudo` at the console.
 
 1. **Bind LUKS to the vTPM** (PCR 7 = Secure Boot state), then test a reboot without passphrase:
 
@@ -153,7 +153,7 @@ Before FreeIPA, finish the base hardening and scan it as a baseline. Run all com
     AllowGroups wheel admins
     ```
 
-    Until FreeIPA runs, `notfall` logs in with an SSH key from the admin VLAN. The Kerberos login from step 8 needs `GSSAPIAuthentication yes`; if the CIS profile disables it, that is a documented deviation (see "Deliberate deviations").
+    Until FreeIPA runs, `breakglass` logs in with an SSH key from the admin VLAN. The Kerberos login from step 8 needs `GSSAPIAuthentication yes`; if the CIS profile disables it, that is a documented deviation (see "Deliberate deviations").
 5. **QEMU guest agent:** `/etc/sysconfig/qemu-ga` must list `guest-exec*`, `guest-file-*` and `guest-set-user-password` in `BLOCK_RPCS`. Otherwise the Proxmox host can run commands inside the VM.
 6. **Check:** `getenforce` returns `Enforcing`, `update-crypto-policies --show` shows `DEFAULT` (possibly with CIS subpolicies), `chronyc sources` shows both internal time sources.
 7. **Make the own name resolvable:** `10.20.0.11 ipa1.ipa.intern.example.de ipa1` in `/etc/hosts` (the installer requires it).

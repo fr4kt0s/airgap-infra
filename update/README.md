@@ -1,46 +1,46 @@
-# FreeIPA im Air-gapped-Netz aktualisieren
+# Updating FreeIPA in the air-gapped network
 
-Ablauf in sechs Schritten. Die Skripte decken die Schritte 3, 4 und 6 ab.
+Six steps. The scripts cover steps 3, 4 and 6. Belongs to the [FreeIPA rollout guide](../docs/freeipa-airgap-rollout-en.md).
 
-## Voraussetzungen
+## Prerequisites
 
-- Mindestens **zwei FreeIPA-Replikate** (Rocky Linux 9), damit während des Updates immer einer läuft.
-- Ein **Test-IPA** (z. B. Klon eines Replikats in einem isolierten Netz oder eigene Test-Domäne).
-- Ein **interner Repo-Server** mit Webserver (nginx/Apache), der `$WEBROOT` ausliefert.
-- Interne **Zeitquelle** (NTP aus GPS/DCF77), chrony auf allen IPA-Servern.
-- Auf den IPA-Servern: `ipa-healthcheck` und `dnf-utils` (für `needs-restarting`).
+- At least **two FreeIPA replicas** (Rocky Linux 9), so one is always running during the update.
+- A **test IPA** (e.g. a clone of a replica in an isolated network, or a separate test domain).
+- An **internal repository server** with a web server (nginx/Apache) that serves `$WEBROOT`.
+- An internal **time source** (NTP from GPS/DCF77), chrony on all IPA servers.
+- On the IPA servers: `ipa-healthcheck` and `dnf-utils` (for `needs-restarting`).
 
-## 1. Außen: Rocky-Repos spiegeln
+## 1. Outside: mirror the Rocky repositories
 
-Auf der Internet-Seite einen Rocky-Mirror von BaseOS und AppStream pflegen, z. B. in
-MirrorHub als rsync- oder wget-Repository (Quelle: ein offizieller Rocky-Mirror,
-Pfad `9/BaseOS/x86_64/os/` und `9/AppStream/x86_64/os/`).
+On the internet side, maintain a Rocky mirror of BaseOS and AppStream, e.g. in
+MirrorHub as an rsync or wget repository (source: an official Rocky mirror,
+paths `9/BaseOS/x86_64/os/` and `9/AppStream/x86_64/os/`).
 
-Ohne MirrorHub geht es auch mit:
+Without MirrorHub this also works:
 
 ```sh
 dnf reposync --repoid=baseos --repoid=appstream --download-metadata --gpgcheck -p /mirror/rocky/9
 ```
 
-## 2. Schleuse
+## 2. Transfer
 
-Export über das Transfermedium nach eurem Schleusenprozess, Import auf der
-internen Seite nach `$MIRROR` (der Importer prüft Hashes und Signatur des Exports).
+Export over the transfer medium following your transfer process, import on the
+internal side into `$MIRROR` (the importer checks hashes and the signature of the export).
 
-## 3. Snapshot anlegen und prüfen (Repo-Server)
+## 3. Create and verify a snapshot (repository server)
 
 ```sh
-./10-repo-snapshot.sh create      # friert den Stand ein, prüft alle RPM-Signaturen, testing -> neuer Snapshot
+./10-repo-snapshot.sh create      # freezes the state, verifies all RPM signatures, testing -> new snapshot
 ./10-repo-snapshot.sh list
 ```
 
-Einstellungen über Umgebungsvariablen oben im Skript (`MIRROR`, `WEBROOT`, `GPGKEYS`,
-`RELEASES`, `KEEP`). Der Rocky-Schlüssel muss auf der internen Seite liegen; seinen
-Fingerabdruck einmalig gegen die Rocky-Webseite prüfen, bevor er durch die Schleuse geht.
+Settings via environment variables at the top of the script (`MIRROR`, `WEBROOT`, `GPGKEYS`,
+`RELEASES`, `KEEP`). The Rocky key must be present on the internal side; check its
+fingerprint once against the Rocky website before it goes through the transfer.
 
-## 4. Testen
+## 4. Test
 
-Auf dem Test-IPA:
+On the test IPA:
 
 ```sh
 echo testing > /etc/dnf/vars/repochannel
@@ -48,48 +48,48 @@ echo testing > /etc/dnf/vars/repochannel
 ./20-ipa-update.sh --reboot
 ```
 
-Danach von Hand: `kinit admin`, SSH-Login eines Testbenutzers auf einem Ubuntu-Client,
-`sudo -l`, Web-UI-Anmeldung, `ipa-healthcheck --failures-only`.
+Then by hand: `kinit admin`, SSH login of a test user on an Ubuntu client,
+`sudo -l`, web UI login, `ipa-healthcheck --failures-only`.
 
-## 5. Freigeben (Repo-Server)
+## 5. Promote (repository server)
 
 ```sh
-./10-repo-snapshot.sh promote     # production -> Stand von testing
+./10-repo-snapshot.sh promote     # production -> testing's snapshot
 ```
 
-## 6. Produktiv aktualisieren – Replikate nacheinander
+## 6. Update production – replicas one after another
 
-Einmalig auf jedem Server: `intern-rocky.repo` nach `/etc/yum.repos.d/`,
-`echo production > /etc/dnf/vars/repochannel`, Original-Repos abschalten.
+Once on every server: copy `intern-rocky.repo` to `/etc/yum.repos.d/`,
+`echo production > /etc/dnf/vars/repochannel`, disable the original repositories.
 
-Dann pro Replikat:
+Then per replica:
 
 ```sh
 ./20-ipa-update.sh --check
 ./20-ipa-update.sh --reboot
-# nach dem Neustart:
+# after the reboot:
 ipactl status && ipa-healthcheck --failures-only
 ```
 
-Erst wenn ein Server sauber läuft (Healthcheck ohne Befund, Replikation ok),
-das nächste Replikat aktualisieren. Den Server mit der Rolle *CA renewal master*
-(`ipa config-show | grep -i renewal`) als letzten aktualisieren.
+Update the next replica only when the current one runs cleanly (healthcheck clean,
+replication OK). Update the server with the *CA renewal master* role
+(`ipa config-show | grep -i renewal`) last.
 
 ## Rollback
 
-- **Repo:** `./10-repo-snapshot.sh rollback <älterer Snapshot>` – verhindert, dass weitere Server den Stand bekommen.
-- **Server:** `dnf history undo` ist bei IPA nicht verlässlich, weil `ipa-server-upgrade`
-  das Datenschema bereits geändert hat. Stattdessen: VM-Snapshot zurück, `ipa-restore`
-  aus dem Backup oder das Replikat aus den übrigen neu aufsetzen
-  (`ipa server-del`, neu installieren, `ipa-replica-install`).
+- **Repository:** `./10-repo-snapshot.sh rollback <older snapshot>` – stops further servers from getting the state.
+- **Server:** `dnf history undo` is not reliable for IPA, because `ipa-server-upgrade`
+  has already changed the data schema. Instead: revert the VM snapshot, `ipa-restore`
+  from the backup, or rebuild the replica from the others
+  (`ipa server-del`, reinstall, `ipa-replica-install`).
 
-## Rhythmus
+## Cadence
 
-- Regulär monatlich, Sicherheitsupdates für IPA, Kerberos, 389-DS, OpenSSL zeitnah.
-- Wechsel der Hauptversion (Rocky 9 → 10): kein In-Place-Update. Neues Replikat auf 10
-  aufsetzen, Rollen übertragen, alte Server mit `ipa server-del` entfernen.
+- Regularly once a month; security updates for IPA, Kerberos, 389-DS and OpenSSL promptly.
+- Major version change (Rocky 9 → 10): no in-place upgrade. Set up a new replica on 10,
+  move the roles, remove the old servers with `ipa server-del`.
 
-## Ubuntu-Clients
+## Ubuntu clients
 
-Gleiches Prinzip mit einem internen APT-Mirror (MirrorHub/debmirror) und Kanälen;
-`sssd` und `freeipa-client` kommen aus dem Ubuntu-Mirror.
+Same principle with an internal APT mirror and channels, see [`update-ubuntu/`](../update-ubuntu/README.md);
+`sssd` and `freeipa-client` come from the Ubuntu mirror.
