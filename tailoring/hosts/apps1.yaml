@@ -1,0 +1,14 @@
+# Host-specific tailoring for apps1. It inherits every deviation of role ubuntu-app.
+# apps1 runs variant 7A (Podman rootless), which needs no extra deviation. PROVISIONAL, see the role.
+#
+# On a host with variant 7B (Docker rootful) add:
+#  - rule: sysctl_net_ipv4_ip_forward
+#    action: unselect
+#    reason: Docker rootful routes container traffic through the host (ubuntu guide, step 7B).
+#    compensation: DOCKER-USER rules, ports bound to service IPs, icc=false.
+#    ticket: ...
+host: apps1
+fqdn: apps1.intern.example.de
+extends: ubuntu-app
+description: GitLab and Artifactory host (Podman rootless), Ubuntu 26.04, CIS Level 2 Server
+deviations: []
