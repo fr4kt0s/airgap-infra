@@ -1,0 +1,46 @@
+# Tailoring for the Proxmox VE 9 nodes (pve1-pve3), Debian 13. See docs/proxmox-airgap-rollout-en.md.
+#
+# PROVISIONAL: informational scan with the Debian 13 'standard' profile (the Debian OVAL feed and
+# profile do not cover Proxmox's own packages). Confirm against the first real scan.
+# Expected but not listed yet: partition_for_* (the installer's ZFS layout has no separate
+# /home, /tmp, /var, /var/log, /var/log/audit): decide per node between ZFS datasets and a deviation.
+# Example values (tickets, approvers, dates) must be replaced.
+role: proxmox-ve
+description: Proxmox VE 9 node, Debian 13 standard profile (informational)
+os: Debian 13 (Proxmox VE 9)
+
+datastream: ssg-debian13-ds.xml
+base_profile: xccdf_org.ssgproject.content_profile_standard
+tailored_profile: xccdf_org.ssgproject.content_profile_proxmox_ve_standard
+
+owners:
+  - "@fr4kt0s"
+  - team-platform
+
+deviations:
+  - rule: sshd_disable_root_login
+    action: unselect
+    reason: Proxmox needs root SSH between cluster nodes (migration, cluster tasks; keys in /etc/pve/priv/authorized_keys).
+    compensation: PermitRootLogin prohibit-password, root only with keys and only from the management and cluster networks (Match block); admins log in personally.
+    ticket: SEC-131
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
+
+  - rule: package_ntp_installed
+    action: unselect
+    reason: Time is synchronised with chrony from the internal NTP servers, as Proxmox recommends; the ntp package is not installed.
+    compensation: chrony restricted to ntp1/ntp2.intern.example.de, time offset monitored in Checkmk.
+    ticket: SEC-132
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
+
+  - rule: service_ntp_enabled
+    action: unselect
+    reason: Time is synchronised with chrony from the internal NTP servers, as Proxmox recommends; the ntp package is not installed.
+    compensation: chrony restricted to ntp1/ntp2.intern.example.de, time offset monitored in Checkmk.
+    ticket: SEC-133
+    approved_by: ISO (example)
+    since: 2026-11-30
+    review_by: 2027-11-30
