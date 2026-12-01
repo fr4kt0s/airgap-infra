@@ -40,3 +40,7 @@ arf*.xml
 
 # Built tailoring files (release artefacts, never committed)
 tailoring/dist/
+
+# Jump host build: real keys and generated seeds (contain password hashes)
+jumphost/keys/
+jumphost/out/

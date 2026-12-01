@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Runs once on the first boot of the installed jump host (jumphost-firstboot.service).
+# The AIDE baseline is created here, not in the installer, so it matches the running system.
+set -euo pipefail
+aideinit -y -f
+systemctl enable --now dailyaidecheck.timer
+install -d -m 0700 /var/lib/jumphost
+date -u +%FT%TZ > /var/lib/jumphost/firstboot.done
+systemctl disable jumphost-firstboot.service

@@ -1,0 +1,3 @@
+# Only jump host admins and the local break-glass account may use sudo, always with their password.
+%jump-admins ALL=(ALL:ALL) ALL
+breakglass   ALL=(ALL:ALL) ALL

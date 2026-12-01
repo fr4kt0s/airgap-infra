@@ -1,0 +1,11 @@
+[Unit]
+Description=Jump host first boot: AIDE baseline
+After=multi-user.target
+ConditionPathExists=!/var/lib/jumphost/firstboot.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/jumphost-firstboot
+
+[Install]
+WantedBy=multi-user.target

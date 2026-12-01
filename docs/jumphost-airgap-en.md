@@ -4,7 +4,12 @@ As of: 2026-12-01 · Related: [Ubuntu hardening guide](ubuntu-hardening-en.md), 
 
 This guide builds a hardened Ubuntu Server 26.04 jump host (bastion) as the only way into the management network: the Proxmox VE and PBS web UIs, and SSH to the nodes and, in a second phase, to all servers. Admins keep working on their passkey workstations; the jump host only relays TCP connections and never sees a password, a private key or a Kerberos ticket.
 
-The host is built like `apps1` in the [Ubuntu hardening guide](ubuntu-hardening-en.md) (steps 3–6). This guide lists what is different for a jump host and adds the jump-specific parts: SSH forwarding rules, MFA enforcement, the three firewall layers and the audit trail.
+The host is built like `apps1` in the [Ubuntu hardening guide](ubuntu-hardening-en.md) (steps 3–6). This guide lists what is different for a jump host and adds the jump-specific parts: SSH forwarding rules, MFA enforcement, the three firewall layers, the audit trail and the emergency access.
+
+Two ways to build it:
+
+- **Self-contained, unattended (recommended to start):** [`jumphost/`](../jumphost/README.md) builds an autoinstall seed from one config file. The host has local accounts with FIDO2 SSH keys and needs nothing but the internal APT mirror: no FreeIPA, no DNS. See [Unattended installation](#unattended-installation) in step 3.
+- **Integrated with FreeIPA:** the same host, then joined to FreeIPA for central accounts and Kerberos with passkey tickets (step 4). Take this path once FreeIPA runs; the emergency access (step 12) never depends on it.
 
 ## Decisions taken
 
@@ -89,7 +94,7 @@ The FreeIPA web UI stays directly reachable on 443 because clients need the same
 
 ### Break-glass path
 
-The jump hosts run as VMs on the cluster they protect. When the cluster or both jump hosts are down, access goes through the out-of-band network (BMC consoles of the nodes) from a dedicated break-glass workstation, as described in the Proxmox guide. Plan this before you remove direct access in step 6, and test it once a year.
+The jump hosts run as VMs on the cluster they protect. When the cluster or both jump hosts are down, access goes through the out-of-band network (BMC consoles of the nodes) from a dedicated break-glass workstation. Set this up and test it (step 12) **before** you remove direct access in step 6.
 
 ## Step 2: Create the Proxmox VM
 
@@ -101,9 +106,11 @@ qm create 150 --name jump1 --ostype l26 --machine q35 \
   --cpu x86-64-v3 --cores 2 --memory 4096 \
   --scsihw virtio-scsi-single --scsi0 vm-ceph:40,iothread=1,discard=on \
   --net0 virtio,bridge=vmbr0,tag=15,firewall=1 \
-  --rng0 source=/dev/urandom --agent enabled=1 \
+  --rng0 source=/dev/urandom --agent enabled=1 --serial0 socket \
   --ide2 cephfs:iso/ubuntu-26.04-live-server-amd64.iso,media=cdrom --boot 'order=scsi0;ide2'
 ```
+
+- **`--serial0 socket`** gives a text console that root on the Proxmox node can open with `qm terminal 150` without the web UI. It is the emergency path into the jump host when the web UI is unreachable (step 12); the unattended installation enables a login prompt on it.
 
 - **`jump2`** as VM 151 with `10.15.0.11`. Keep the two on different nodes with an HA rule like the FreeIPA VMs (Proxmox guide, step 9): a negative resource affinity rule for `vm:150` and `vm:151`.
 - **Proxmox firewall** on the VM NIC: inbound 22 from `10.12.0.0/24`, 6556 from `10.10.0.60`; IP filter (`ipfilter: 1`) so the VM can only use its own IP; MAC filter on.
@@ -112,7 +119,25 @@ qm create 150 --name jump1 --ostype l26 --machine q35 \
 
 ## Step 3: Install and base hardening
 
-Install with autoinstall and harden exactly as in the [Ubuntu hardening guide](ubuntu-hardening-en.md), steps 3 and 4, with the following differences.
+### Unattended installation
+
+[`jumphost/10-build-autoinstall.sh`](../jumphost/10-build-autoinstall.sh) turns one config file into an Ubuntu autoinstall seed (`user-data`, `meta-data` and a `CIDATA` ISO, the NoCloud format the Ubuntu installer reads). The installer then partitions, installs, hardens and powers off without questions. Build and install steps: [`jumphost/README.md`](../jumphost/README.md).
+
+It implements the points of this step and of steps 5, 6 and 8 for a self-contained host:
+
+| Area | Unattended installation | Differs from the FreeIPA variant |
+| --- | --- | --- |
+| Accounts | local: `breakglass` (console only), `jump-admins` (shell, sudo with password), `jump-users` (tunnel only) | FreeIPA groups and HBAC (step 4) |
+| SSH authentication | FIDO2 keys with PIN (`ed25519-sk`, `verify-required`), keys root-owned in `/etc/ssh/authorized_keys/<user>` | Kerberos with passkey ticket, keys from FreeIPA |
+| Target names | `/etc/hosts`, generated from the same list as `PermitOpen` and the nftables rules | FreeIPA DNS |
+| sshd, nftables, sysctl, modules, auditd, journald, AIDE | as in steps 3, 5, 6, 8 | same |
+| Dependencies | internal APT mirror; NTP and log server by IP | plus FreeIPA |
+
+The FIDO2 key with PIN is a multi-factor authenticator on its own (possession of the key and knowledge of the PIN, checked by the key), so the self-contained host keeps the MFA requirement without FreeIPA.
+
+### Differences to the Ubuntu hardening guide
+
+Whether installed unattended or by hand, the host follows the [Ubuntu hardening guide](ubuntu-hardening-en.md), steps 3 and 4, with the following differences.
 
 1. **Disk layout:** one 40 GB disk, no `/srv/containers`.
 
@@ -376,7 +401,7 @@ This change locks out every admin who still works directly from the management V
     10.15.0.11
     ```
 
-    `pve-firewall compile | grep -A3 management` shows the result; `pve-firewall status` must report `running`.
+    Proxmox also adds the local cluster network to this set by itself (alias `cluster_network`). `pve-firewall compile | grep -A3 management` shows the result; `pve-firewall status` must report `running`.
 3. **PBS:** the PBS firewall (Proxmox guide, step 10) allows 8007 from the backup network (backups from the PVE nodes) and, for the web UI and SSH, only from `10.15.0.10` and `10.15.0.11` instead of the management VLAN.
 4. **Check** from an admin workstation: `curl -k --max-time 5 https://pve1.intern.example.de:8006` must time out; through the tunnel (step 7) the login page must load.
 
@@ -502,7 +527,8 @@ Use `jump2` as the `testing` host for SCAP content and tailoring releases, `jump
 | `jump-fwd:` line on the log server for that access | present, `UID=` matches the user |
 | `ss -tlnp` on the jump host | only `sshd` on `10.15.0.10:22` and the Checkmk agent |
 | Shut down `jump1` | access through `jump2` works |
-| Both jump hosts down | break-glass path through the BMC console works |
+| Both jump hosts down | break-glass path through the BMC console works (step 12) |
+| `qm terminal 150` on the node | login prompt of the jump host; `breakglass` can log in, `jump-users` cannot |
 | OpenSCAP scan with the tailoring file | no failures except entries in `accepted-fails.txt` |
 
 ## Step 11: Operations
@@ -512,7 +538,72 @@ Use `jump2` as the `testing` host for SCAP content and tailoring releases, `jump
 - **Leaver or lost key:** `ipa user-disable <user>` (or remove the passkey and SSH key), then end open connections on both jump hosts: `loginctl terminate-user <user>` or `pkill -KILL -u <user>`. Existing tickets otherwise remain usable for SSH to targets until they expire.
 - **New target** (e.g. another Proxmox node): change `PermitOpen` (step 5) and the nftables target set (step 6) in the same change, and the PAC file pattern if the name does not match. Review both in one pull request of your configuration management.
 - **Rebuild instead of repair.** On any suspicion of compromise, take the host off the network (Proxmox: disconnect the NIC), keep the disk for forensics, and rebuild from autoinstall. The second jump host keeps admins working. Also rotate the host keytab (`ipa-getkeytab`) and the SSH host keys; publish the new host keys through FreeIPA (`ipa-client-install` does this) so workstations do not learn them by trust on first use.
-- **Yearly:** break-glass test, review of this design against the current CIS benchmark and OpenSSH release notes.
+- **Yearly:** break-glass test (step 12), review of this design against the current CIS benchmark and OpenSSH release notes.
+
+## Step 12: Emergency access (break-glass)
+
+Emergency access answers one question: how do authorised admins get in when the normal path is broken, without weakening the normal path the rest of the time. The established practice (for example NIST SP 800-53 Rev. 5, AC-2(2) "Automated Temporary and Emergency Account Management", and the account and firewall advice in the Proxmox documentation) comes down to five rules:
+
+1. **Independent of what can fail.** The emergency path must not need FreeIPA, DNS, the jump hosts, the VM network or the cluster itself. It uses local accounts and the out-of-band (BMC) network.
+2. **Few, strong, sealed credentials.** Unique per device, long random passwords, never used day to day, stored sealed.
+3. **Two people and a ticket.** Opening the seal needs two people and an incident or change ticket; every use is logged.
+4. **Rotate after every use.** Anything that was unsealed is changed and resealed afterwards.
+5. **Tested regularly.** An untested emergency path is assumed broken: test it at least yearly and after every change to firewall, BMC or accounts.
+
+### What fails, and the way in
+
+| Situation | Way in | Credentials needed |
+| --- | --- | --- |
+| One jump host down | the other jump host (`ssh -J jump2…`) | normal |
+| Both jump hosts down, cluster running | BMC console of a node → node shell → `qm start 150` / `qm terminal 150` (serial console of the jump host) | BMC account, node `root` password, jump host `breakglass` password |
+| Jump host misconfigured (sshd, nftables) | serial console from the node: `qm terminal 150`, log in as `breakglass`, fix, `sshd -t` | as above |
+| Proxmox firewall locks out the jump hosts | BMC console of a node → `pve-firewall stop` (with the nftables backend `systemctl stop proxmox-firewall`), fix `/etc/pve/firewall/cluster.fw`, `pve-firewall start` | BMC account, node `root` password |
+| FreeIPA down (LDAP logins to Proxmox fail) | jump host as usual (the unattended build has no FreeIPA dependency) → Proxmox UI as `root@pam` with password and WebAuthn | `root@pam` password, FIDO2 key or TFA recovery key |
+| An admin's FIDO2 keys lost | spare key; otherwise a `jump-admin` replaces the key file; in Proxmox the user's TFA recovery key, or an administrator removes or unlocks the factor (`pveum user tfa unlock <user>`) | another admin |
+| Cluster down | BMC consoles of the nodes; node shells as `root` | BMC account, node `root` password |
+| BMC network down too | physical console at the rack | node `root` password, physical access |
+
+The node `root` password at the console is plain Linux PAM: Proxmox two-factor authentication protects the web UI and API, not the text console. That is why the node `root` passwords are the most valuable items in the kit.
+
+### The break-glass kit
+
+| Item | Where | Rotation |
+| --- | --- | --- |
+| BMC account per node, unique password (Proxmox guide, step 1) | sealed envelope | after use, at least yearly |
+| `root` password per Proxmox node and PBS, unique (Proxmox guide, step 4) | sealed envelope | after use |
+| `root@pam` second factor: a dedicated FIDO2 key plus the printed TFA recovery keys (Proxmox: one set of single-use keys per user) | sealed envelope / safe | recovery keys after use (generate a new set) |
+| `breakglass` password per jump host | sealed envelope | after use |
+| PBS encryption key (Proxmox guide, step 10) | already sealed | – |
+| Break-glass workstation: a hardened laptop used for nothing else, stored switched off in the safe, with the BMC CA certificates and this runbook | safe | patched at each test |
+| Network plan: which switch port is the out-of-band network, BMC IPs | printed, in the kit | after changes |
+
+Keep two identical kits in two separate safes (fire, access). Use numbered tamper-evident envelopes and record the numbers in the ticket system, so a broken seal is noticed at the next check.
+
+Generate the passwords with a random generator on an offline machine, at least 20 characters, for example `openssl rand -base64 24`, and print them; do not store them in a password manager that itself depends on the infrastructure being recovered.
+
+### Set up
+
+1. **Out-of-band network:** separate switch or VLAN for the BMCs, not routed to any other network; the only device that is ever plugged in is the break-glass workstation (and, if used, a monitoring probe with read-only BMC accounts).
+2. **BMC accounts:** one administrative account per BMC, default accounts disabled or renamed, password changed, firmware current, unused services (IPMI over LAN, if not needed; SNMP) off, BMC audit log enabled.
+3. **Node `root`:** unique password per node, SSH root login only with keys between the cluster nodes (Proxmox guide), console login with the password.
+4. **`root@pam` in Proxmox:** WebAuthn with a dedicated key, plus a set of TFA recovery keys printed into the kit.
+5. **Jump hosts:** `breakglass` account (created by the unattended installation, password from the sealed envelope), serial console enabled (`--serial0 socket`, step 2), not allowed over SSH.
+6. **Alerting:** every BMC login, every login as node `root` at the console, every `root@pam` web login and every `breakglass` login raises an alert on the log server or in Checkmk (step 8).
+
+### Runbook
+
+1. Open an incident ticket. Two people are present for the whole session.
+2. Break the seal, record envelope number, time and names in the ticket.
+3. Connect the break-glass workstation to the out-of-band network, open the BMC console of a node, log in as `root`.
+4. Do the minimum needed to restore the normal path (start or repair the jump host, stop or fix the Proxmox firewall, …). Note every command in the ticket.
+5. Test the normal path again through a jump host.
+6. Disconnect the workstation, return it to the safe.
+7. **Rotate** everything that was unsealed: BMC password, node `root` password (`passwd` on that node), `breakglass` password (`passwd breakglass` on the jump host; the hash in the build config is then outdated, rebuild seeds from the new hash), Proxmox recovery keys. Print and seal new envelopes.
+8. Review the logs of the session (BMC audit log, node `auth.log`/journal, Proxmox task log, jump host audit log) and close the ticket with a short report.
+
+### Yearly test
+
+Run the runbook against `jump2` and one node in a maintenance window: shut down both jump hosts, enter via BMC, start `jump2` from the node shell, log in on its serial console as `breakglass`, and log in to the Proxmox UI as `root@pam` once with a recovery key. Then rotate as in step 7 of the runbook and record the result.
 
 ## Alternatives not chosen
 
@@ -543,6 +634,7 @@ Use `jump2` as the `testing` host for SCAP content and tailoring releases, `jump
 - [ ] OpenSSH version on 26.04 supports `ChannelTimeout`, `UnusedConnectionTimeout` and `ForceCommand none` in a `Match` block as configured (`sshd -T`).
 - [ ] Firefox: `UseProxyForDNS` is honoured for SOCKS5 proxies returned by the PAC file.
 - [ ] nftables `log flags skuid` shows the user's UID for connections opened by sshd after privilege separation.
+- [ ] The unattended installation on the real 26.04 ISO: whether the installer asks for confirmation before it runs the autoinstall, and `setup-in-target.sh` end to end ([`jumphost/README.md`](../jumphost/README.md#tested)).
 - [ ] Whether `tlog` is available in the internal mirror for replayable session recording.
 - [ ] Proxmox firewall: the management IP set without the whole VLAN still covers every node-to-node path the cluster needs (cluster tasks over SSH, console proxying).
 
@@ -556,5 +648,9 @@ Use `jump2` as the `testing` host for SCAP content and tailoring releases, `jump
 - [FreeIPA documentation](https://freeipa.readthedocs.io/) – Kerberos authentication indicators, passkey authentication
 - [Mozilla: Firefox enterprise policy templates (Proxy)](https://mozilla.github.io/policy-templates/)
 - [nftables wiki: Logging traffic](https://wiki.nftables.org/wiki-nftables/index.php/Logging_traffic)
+- [Ubuntu installer: autoinstall reference](https://canonical-subiquity.readthedocs-hosted.com/en/latest/reference/autoinstall-reference.html) and [providing the autoinstall configuration](https://canonical-subiquity.readthedocs-hosted.com/en/latest/tutorial/providing-autoinstall.html)
+- [Proxmox VE admin guide: Firewall (management IP set, `pve-firewall`)](https://pve.proxmox.com/pve-docs/chapter-pve-firewall.html)
+- [Proxmox VE admin guide: User management (`root@pam`, TFA recovery keys, `pveum user tfa unlock`)](https://pve.proxmox.com/pve-docs/chapter-pveum.html)
+- [NIST SP 800-53 Rev. 5](https://doi.org/10.6028/NIST.SP.800-53r5), AC-2(2) Automated Temporary and Emergency Account Management
 - [Apache Guacamole manual](https://guacamole.apache.org/doc/gug/)
 - [CIS Ubuntu Linux Benchmarks](https://www.cisecurity.org/benchmark/ubuntu_linux)
