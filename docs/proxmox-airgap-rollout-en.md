@@ -17,7 +17,7 @@ This guide builds a three-node Proxmox VE 9.2 cluster with Ceph as primary stora
 | Host disk encryption | None | Unattended reboots; data at rest relies on physical security and encrypted backups |
 | Secure Boot | Enabled on all nodes and PBS | Only signed kernels boot; third-party kernel modules need signing |
 | Authentication | LDAP realm against FreeIPA, WebAuthn for every human account, `root@pam` sealed | FreeIPA outage blocks LDAP logins but not running guests |
-| Web UI / API | Port 8006 only from the management VLAN | Admins work from the management VLAN or a jump host |
+| Web UI / API | Port 8006 only from the management VLAN | Admins work from the management VLAN or through a jump host ([jump host guide](jumphost-airgap-en.md), which narrows 8006 to the jump hosts) |
 | Backup encryption | Client-side encryption on PVE, key printed and sealed | A lost key means unrecoverable backups |
 
 Example values used throughout:
@@ -546,7 +546,7 @@ Humans sign in through FreeIPA with WebAuthn, automation uses API tokens, and `r
     ```
 
     The http-01 challenge needs the IPA servers to reach port 80 on the node (firewall rule in step 6). Proxmox renews automatically. Fallback without ACME: request a certificate with `ipa cert-request` for a host entry and upload it under Node → System → Certificates; renew it before expiry.
-9. **UI only from the management VLAN:** enforced by the firewall in step 6.
+9. **UI only from the management VLAN:** enforced by the firewall in step 6. To narrow it further to two hardened jump hosts, see the [jump host guide](jumphost-airgap-en.md), step 6.
 
 ## Step 9: High availability
 

@@ -1,0 +1,7 @@
+# Host-specific tailoring for jump1. It inherits every deviation of role jumphost.
+# jump2 has no own file and uses the role file. PROVISIONAL, see the role.
+host: jump1
+fqdn: jump1.intern.example.de
+extends: jumphost
+description: Jump host 1 (production channel), Ubuntu 26.04, CIS Level 2 Server
+deviations: []

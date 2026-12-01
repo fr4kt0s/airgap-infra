@@ -27,6 +27,7 @@ Guides and scripts for an air-gapped infrastructure: FreeIPA on Rocky Linux 9, P
 | [`docs/ubuntu-hardening-en.md`](docs/ubuntu-hardening-en.md) | Hardening Ubuntu Server 26.04 (CIS L2) with GitLab and Artifactory as containers; Podman rootless, Docker rootful and Docker rootless as variants |
 | [`update-ubuntu/README.md`](update-ubuntu/README.md) | Update tooling: verified Ubuntu and Docker CE mirror snapshots with channels, host update with pre-checks, reboot and post-checks |
 | [`prompts/generate-ubuntu-hardening-guide.md`](prompts/generate-ubuntu-hardening-guide.md) | English prompt for the guide |
+| [`docs/jumphost-airgap-en.md`](docs/jumphost-airgap-en.md) | Jump host (bastion) on hardened Ubuntu 26.04 for the Proxmox VE/PBS web UIs and admin SSH: SSH relay with `ProxyJump` and SOCKS tunnel (WebAuthn keeps working), passkey MFA enforced by the FreeIPA KDC, three firewall layers, per-user connection log, tailoring role `jumphost` |
 
 ### OpenSCAP
 
@@ -34,7 +35,7 @@ Guides and scripts for an air-gapped infrastructure: FreeIPA on Rocky Linux 9, P
 | --- | --- |
 | [`docs/openscap-airgap-tutorial-en.md`](docs/openscap-airgap-tutorial-en.md) | Tutorial: compliance and vulnerability scans, reports, tailoring, getting SSG/OVAL content into the air gap |
 | [`scap/README.md`](scap/README.md) | SCAP tooling: fetch and verify content bundles outside, import with `testing`/`production` channels, host scan script with systemd timer and Checkmk check |
-| [`tailoring/README.md`](tailoring/README.md) | Tailoring as code: deviations per role and host in YAML with justification and review dates, generated auditor reports, CI checks and signed releases; roles FreeIPA (example host `ipa1`), Ubuntu app servers (`apps1`), Proxmox VE and PBS (the last three provisional) |
+| [`tailoring/README.md`](tailoring/README.md) | Tailoring as code: deviations per role and host in YAML with justification and review dates, generated auditor reports, CI checks and signed releases; roles FreeIPA (example host `ipa1`), Ubuntu app servers (`apps1`), jump hosts (`jump1`), Proxmox VE and PBS (the last four provisional) |
 
 ### Network devices
 
@@ -61,6 +62,7 @@ Guides and scripts are not yet tested on real systems. Per area:
 | SCAP ([`scap/`](scap/README.md#tested)) | Local web server instead of the internet and a stub in place of `oscap`. Not yet run against real SSG content. |
 | Tailoring ([`tailoring/`](tailoring/README.md)) | CI builds every target against the pinned SSG release and verifies it with `oscap`; the deviations are examples, Ubuntu and Proxmox lists are provisional until the first real scans. |
 | Ubuntu ([`update-ubuntu/`](update-ubuntu/README.md#tested)) | Mirror script against GPG-signed mock Ubuntu and Docker CE repositories, host update script with stub commands. Not yet run on a real host. |
+| Jump host ([guide](docs/jumphost-airgap-en.md)) | Guide only; the tailoring role is built and checked in CI. Not yet built on a real host; open items at the end of the guide. |
 | Oxidized ([`oxidized/`](oxidized/README.md#tested)) | Rule check, wrapper and Checkmk check against mock configurations, a local git repository and a stand-in API (runs in CI). Not yet run with a real Oxidized instance or devices. |
 
 All names, networks and paths are examples (`ipa.intern.example.de`, `10.10.0.0/24`, …) and must be adapted. Real site data (host names, IP plans, keys, keytabs, scan results) does not belong in this repository; CI runs ShellCheck and a gitleaks secret scan on every push.
