@@ -1,0 +1,147 @@
+# Tailoring for the Ubuntu 26.04 jump hosts (bastion for the Proxmox/PBS web UIs and admin SSH),
+# CIS Level 2 Server. See docs/jumphost-airgap-en.md, "Deliberate deviations".
+#
+# PROVISIONAL like ubuntu-app: upstream SSG has no CIS profile for Ubuntu 26.04 yet, so rule IDs are
+# checked against the Ubuntu 24.04 content. Confirm every entry against the first real scan with
+# 26.04 content and remove the ones that do not fail. Example values (tickets, approvers, dates)
+# must be replaced.
+role: jumphost
+description: Ubuntu 26.04 jump host (SSH relay to the management network), CIS Level 2 Server
+os: Ubuntu 26.04 LTS
+
+datastream: ssg-ubuntu2604-ds.xml
+check_datastream: ssg-ubuntu2404-ds.xml
+
+base_profile: xccdf_org.ssgproject.content_profile_cis_level2_server
+tailored_profile: xccdf_org.ssgproject.content_profile_jumphost_cis_l2
+
+owners:
+  - "@fr4kt0s"
+  - team-platform
+
+deviations:
+  - rule: package_ufw_installed
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; the jump host uses nftables only, as the other Ubuntu hosts (jump host guide, step 6).
+    compensation: The nftables rules of the same profile stay selected (default deny inbound and outbound, loopback, base chains, permanent rules).
+    ticket: SEC-151
+    approved_by: ISO (example)
+    since: 2026-12-01
+    review_by: 2027-12-01
+
+  - rule: check_ufw_active
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; the jump host uses nftables only, as the other Ubuntu hosts (jump host guide, step 6).
+    compensation: The nftables rules of the same profile stay selected (default deny inbound and outbound, loopback, base chains, permanent rules).
+    ticket: SEC-152
+    approved_by: ISO (example)
+    since: 2026-12-01
+    review_by: 2027-12-01
+
+  - rule: service_ufw_enabled
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; the jump host uses nftables only, as the other Ubuntu hosts (jump host guide, step 6).
+    compensation: The nftables rules of the same profile stay selected (default deny inbound and outbound, loopback, base chains, permanent rules).
+    ticket: SEC-153
+    approved_by: ISO (example)
+    since: 2026-12-01
+    review_by: 2027-12-01
+
+  - rule: set_ufw_default_rule
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; the jump host uses nftables only, as the other Ubuntu hosts (jump host guide, step 6).
+    compensation: The nftables rules of the same profile stay selected (default deny inbound and outbound, loopback, base chains, permanent rules).
+    ticket: SEC-154
+    approved_by: ISO (example)
+    since: 2026-12-01
+    review_by: 2027-12-01
+
+  - rule: set_ufw_loopback_traffic
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; the jump host uses nftables only, as the other Ubuntu hosts (jump host guide, step 6).
+    compensation: The nftables rules of the same profile stay selected (default deny inbound and outbound, loopback, base chains, permanent rules).
+    ticket: SEC-155
+    approved_by: ISO (example)
+    since: 2026-12-01
+    review_by: 2027-12-01
+
+  - rule: ufw_rules_for_open_ports
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; the jump host uses nftables only, as the other Ubuntu hosts (jump host guide, step 6).
+    compensation: The nftables rules of the same profile stay selected (default deny inbound and outbound, loopback, base chains, permanent rules).
+    ticket: SEC-156
+    approved_by: ISO (example)
+    since: 2026-12-01
+    review_by: 2027-12-01
+
+  - rule: service_nftables_disabled
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; the jump host uses nftables only, as the other Ubuntu hosts (jump host guide, step 6).
+    compensation: The nftables rules of the same profile stay selected (default deny inbound and outbound, loopback, base chains, permanent rules).
+    ticket: SEC-157
+    approved_by: ISO (example)
+    since: 2026-12-01
+    review_by: 2027-12-01
+
+  - rule: package_iptables-persistent_installed
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; the jump host uses nftables only, as the other Ubuntu hosts (jump host guide, step 6).
+    compensation: The nftables rules of the same profile stay selected (default deny inbound and outbound, loopback, base chains, permanent rules).
+    ticket: SEC-158
+    approved_by: ISO (example)
+    since: 2026-12-01
+    review_by: 2027-12-01
+
+  - rule: set_iptables_default_rule
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; the jump host uses nftables only, as the other Ubuntu hosts (jump host guide, step 6).
+    compensation: The nftables rules of the same profile stay selected (default deny inbound and outbound, loopback, base chains, permanent rules).
+    ticket: SEC-159
+    approved_by: ISO (example)
+    since: 2026-12-01
+    review_by: 2027-12-01
+
+  - rule: iptables_rules_for_open_ports
+    action: unselect
+    reason: CIS offers ufw, nftables or iptables as alternatives; the jump host uses nftables only, as the other Ubuntu hosts (jump host guide, step 6).
+    compensation: The nftables rules of the same profile stay selected (default deny inbound and outbound, loopback, base chains, permanent rules).
+    ticket: SEC-160
+    approved_by: ISO (example)
+    since: 2026-12-01
+    review_by: 2027-12-01
+
+  - rule: journald_disable_forward_to_syslog
+    action: unselect
+    reason: journald forwards to rsyslog, which sends all logs to the central log server (CIS lets you choose journald upload or rsyslog).
+    compensation: journald_forward_to_syslog and the rsyslog rules stay selected; log server keeps 90 days.
+    ticket: SEC-161
+    approved_by: ISO (example)
+    since: 2026-12-01
+    review_by: 2027-12-01
+
+  - rule: sshd_disable_gssapi_auth
+    action: unselect
+    reason: Admins log in with Kerberos single sign-on from FreeIPA (GSSAPI).
+    compensation: The KDC issues tickets for the jump hosts only after passkey login (auth indicator on the host principal); tickets at most 10 hours; no credential delegation to the jump host.
+    ticket: SEC-162
+    approved_by: ISO (example)
+    since: 2026-12-01
+    review_by: 2027-12-01
+
+  - rule: sshd_disable_forwarding
+    action: unselect
+    reason: Relaying admin connections is the purpose of the jump host (jump host guide, step 5).
+    compensation: AllowTcpForwarding local with a fixed PermitOpen list; no agent, X11, stream-local or remote forwarding; outbound nftables limited to the same targets, each connection logged with the user's UID.
+    ticket: SEC-163
+    approved_by: ISO (example)
+    since: 2026-12-01
+    review_by: 2027-12-01
+
+  - rule: sshd_set_loglevel_info
+    action: unselect
+    reason: LogLevel VERBOSE records the key fingerprint or Kerberos principal of every login for the audit trail; CIS accepts INFO or VERBOSE, the SSG rule checks INFO only.
+    compensation: VERBOSE is a superset of INFO; logs are forwarded to the central log server.
+    ticket: SEC-164
+    approved_by: ISO (example)
+    since: 2026-12-01
+    review_by: 2027-12-01
