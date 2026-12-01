@@ -27,7 +27,8 @@ Guides and scripts for an air-gapped infrastructure: FreeIPA on Rocky Linux 9, P
 | [`docs/ubuntu-hardening-en.md`](docs/ubuntu-hardening-en.md) | Hardening Ubuntu Server 26.04 (CIS L2) with GitLab and Artifactory as containers; Podman rootless, Docker rootful and Docker rootless as variants |
 | [`update-ubuntu/README.md`](update-ubuntu/README.md) | Update tooling: verified Ubuntu and Docker CE mirror snapshots with channels, host update with pre-checks, reboot and post-checks |
 | [`prompts/generate-ubuntu-hardening-guide.md`](prompts/generate-ubuntu-hardening-guide.md) | English prompt for the guide |
-| [`docs/jumphost-airgap-en.md`](docs/jumphost-airgap-en.md) | Jump host (bastion) on hardened Ubuntu 26.04 for the Proxmox VE/PBS web UIs and admin SSH: SSH relay with `ProxyJump` and SOCKS tunnel (WebAuthn keeps working), passkey MFA enforced by the FreeIPA KDC, three firewall layers, per-user connection log, tailoring role `jumphost` |
+| [`docs/jumphost-airgap-en.md`](docs/jumphost-airgap-en.md) | Jump host (bastion) on hardened Ubuntu 26.04 for the Proxmox VE/PBS web UIs and admin SSH: SSH relay with `ProxyJump` and SOCKS tunnel (WebAuthn keeps working), passkey MFA enforced by the FreeIPA KDC, three firewall layers, per-user connection log, tailoring role `jumphost`; step 12 emergency access (break-glass) via the out-of-band network |
+| [`jumphost/README.md`](jumphost/README.md) | Unattended installation of a self-contained jump host (no FreeIPA): one config file → Ubuntu autoinstall seed ISO with partitioning, hardening, FIDO2-only SSH, nftables and auditd |
 
 ### OpenSCAP
 
@@ -49,7 +50,7 @@ Guides and scripts for an air-gapped infrastructure: FreeIPA on Rocky Linux 9, P
 | Path | Contents |
 | --- | --- |
 | [`SECURITY.md`](SECURITY.md) | How to report security issues |
-| [`.github/workflows/`](.github/workflows/) | CI: ShellCheck, gitleaks and the Oxidized tests on every push and PR; tailoring checks on changes to `tailoring/` and weekly for overdue reviews |
+| [`.github/workflows/`](.github/workflows/) | CI: ShellCheck, gitleaks, the Oxidized tests and the jump host seed tests on every push and PR; tailoring checks on changes to `tailoring/` and weekly for overdue reviews |
 
 ## Status
 
@@ -62,7 +63,7 @@ Guides and scripts are not yet tested on real systems. Per area:
 | SCAP ([`scap/`](scap/README.md#tested)) | Local web server instead of the internet and a stub in place of `oscap`. Not yet run against real SSG content. |
 | Tailoring ([`tailoring/`](tailoring/README.md)) | CI builds every target against the pinned SSG release and verifies it with `oscap`; the deviations are examples, Ubuntu and Proxmox lists are provisional until the first real scans. |
 | Ubuntu ([`update-ubuntu/`](update-ubuntu/README.md#tested)) | Mirror script against GPG-signed mock Ubuntu and Docker CE repositories, host update script with stub commands. Not yet run on a real host. |
-| Jump host ([guide](docs/jumphost-airgap-en.md)) | Guide only; the tailoring role is built and checked in CI. Not yet built on a real host; open items at the end of the guide. |
+| Jump host ([`jumphost/`](jumphost/README.md#tested)) | Seed build tested in CI: autoinstall schema, `nft -c`, `sshd -t`, rejection of wrong input; tailoring role built and checked. Not yet installed on a real VM; open items at the end of the guide. |
 | Oxidized ([`oxidized/`](oxidized/README.md#tested)) | Rule check, wrapper and Checkmk check against mock configurations, a local git repository and a stand-in API (runs in CI). Not yet run with a real Oxidized instance or devices. |
 
 All names, networks and paths are examples (`ipa.intern.example.de`, `10.10.0.0/24`, …) and must be adapted. Real site data (host names, IP plans, keys, keytabs, scan results) does not belong in this repository; CI runs ShellCheck and a gitleaks secret scan on every push.

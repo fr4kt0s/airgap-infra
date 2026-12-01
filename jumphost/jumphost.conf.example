@@ -1,0 +1,45 @@
+# Jump host build configuration for 10-build-autoinstall.sh. Copy to jump1.local.conf (ignored by Git)
+# and adapt. Values are examples matching docs/jumphost-airgap-en.md. Bash syntax; use single quotes
+# around password hashes ('$6$...' or '$y$...' from: openssl passwd -6, or mkpasswd -m yescrypt).
+
+# --- Host and network --------------------------------------------------------------------------
+HOSTNAME=jump1
+DOMAIN=intern.example.de
+IP_CIDR=10.15.0.10/24
+GATEWAY=10.15.0.1
+DNS_SERVERS=""                       # optional, space-separated; empty = /etc/hosts only (no DNS dependency)
+NTP_SERVERS="10.20.0.40 10.20.0.41"  # internal NTP, IPs
+ADMIN_NETS="10.12.0.0/24"            # admin workstation networks allowed to SSH in, comma-separated
+DISK=/dev/sda                        # install disk (Proxmox virtio-scsi: /dev/sda)
+KEYBOARD=de
+TIMEZONE=Europe/Berlin
+
+# --- Internal APT mirror (update-ubuntu/), the only required external service ------------------
+MIRROR_URL=http://repo.intern.example.de/production/ubuntu
+MIRROR_IP=10.20.0.30                 # for the outbound firewall rule (port of MIRROR_URL)
+
+# --- Optional services (empty = not configured) --------------------------------------------------
+LOG_SERVER=10.20.0.31                # rsyslog over TCP 514
+MONITORING_IP=10.10.0.60             # allowed to reach the Checkmk agent port 6556 (agent not installed)
+
+# --- Break-glass account: console only, password sealed (docs/jumphost-airgap-en.md, step 12) ----
+BREAKGLASS_HASH='CHANGE-ME'
+
+# --- Allowed targets: "name ip port,port" ----------------------------------------------------------
+# One line per target. Names go into /etc/hosts and into sshd PermitOpen; ip/ports into nftables.
+TARGETS=(
+  "pve1.intern.example.de 10.10.0.11 8006,22"
+  "pve2.intern.example.de 10.10.0.12 8006,22"
+  "pve3.intern.example.de 10.10.0.13 8006,22"
+  "pbs1.intern.example.de 10.10.0.21 8007,22"
+)
+
+# --- Accounts: "name:group:password-hash" -------------------------------------------------------
+# group jump-admins (shell + sudo, needs a password hash for sudo) or jump-users (tunnel only, '*' = no password).
+# Each account needs keys/<name>.pub next to this file (or in KEYS_DIR) with FIDO2 keys only:
+#   ssh-keygen -t ed25519-sk -O resident -O verify-required -O application=ssh:jump
+KEYS_DIR=keys
+USERS=(
+  'admin1:jump-admins:CHANGE-ME'
+  'user1:jump-users:*'
+)

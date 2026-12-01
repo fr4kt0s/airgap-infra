@@ -58,3 +58,28 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends python3-yaml
       - name: Rule check, wrapper and Checkmk check against mock data
         run: oxidized/tests/run-tests.sh
+
+  jumphost-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # Subiquity's autoinstall JSON schema, pinned to a commit and checked by hash.
+      SUBIQUITY_COMMIT: 8ad39edde84b8591de5b90b462701da84a5579de
+      SCHEMA_SHA256: beb72fefb590af5dfaaa615f6836c56fd74451f31b21dca631cb8c414f45a2ae
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install PyYAML, jsonschema, nftables, OpenSSH server
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends python3-yaml python3-jsonschema nftables openssh-server
+          sudo mkdir -p /run/sshd
+      - name: Fetch the autoinstall schema
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/autoinstall-schema.json" \
+            "https://raw.githubusercontent.com/canonical/subiquity/$SUBIQUITY_COMMIT/autoinstall-schema.json"
+          echo "$SCHEMA_SHA256  $RUNNER_TEMP/autoinstall-schema.json" | sha256sum -c -
+      - name: Build the example seed and check it (schema, nft -c, sshd -t, negative cases)
+        run: sudo AUTOINSTALL_SCHEMA="$RUNNER_TEMP/autoinstall-schema.json" jumphost/tests/run-tests.sh
