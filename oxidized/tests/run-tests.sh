@@ -99,9 +99,11 @@ ok "20-check-backups: exports HEAD, reports errors to Checkmk"
 
 # --- Checkmk local check ---------------------------------------------------------------------
 mkdir -p "$T/api"
-cat >"$T/api/nodes.json" <<'EOF'
-[{"name":"sw-core1","last":{"end":"2026-11-30 21:00:03 UTC","status":"success"}},
- {"name":"sw-core2","last":{"end":"2026-11-30 21:00:30 UTC","status":"no_connection"}},
+# Recent timestamps relative to now, so the test does not expire (fw1 stays stale on purpose).
+recent=$(date -u -d '-1 hour' '+%Y-%m-%d %H:%M:%S UTC')
+cat >"$T/api/nodes.json" <<EOF
+[{"name":"sw-core1","last":{"end":"$recent","status":"success"}},
+ {"name":"sw-core2","last":{"end":"$recent","status":"no_connection"}},
  {"name":"sw-acc1","last":null},
  {"name":"fw1","last":{"end":"2020-01-01 00:00:00 +0000","status":"success"}}]
 EOF
