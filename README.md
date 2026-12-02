@@ -9,6 +9,7 @@ Guides and scripts for an air-gapped infrastructure: FreeIPA on Rocky Linux 9, P
 | Path | Contents |
 | --- | --- |
 | [`docs/freeipa-airgap-rollout-en.md`](docs/freeipa-airgap-rollout-en.md) | FreeIPA rollout guide (13 steps) incl. VM hardening, passkeys, LDAP for GitLab/Artifactory/Proxmox, acceptance and operations |
+| [`docs/openldap-vs-freeipa-en.md`](docs/openldap-vs-freeipa-en.md) | Comparison of OpenLDAP and FreeIPA for this environment, with sources; answers whether an early migration to FreeIPA pays off and outlines the migration path |
 | [`update/README.md`](update/README.md) | Update tooling for FreeIPA: repository snapshots with `testing`/`production` channels (`10-repo-snapshot.sh`), per-server update with pre-checks and backup (`20-ipa-update.sh`), repo file `intern-rocky.repo` |
 | [`prompts/generate-freeipa-airgap-guide.md`](prompts/generate-freeipa-airgap-guide.md) | English prompt that generates the guide and the update tooling |
 
